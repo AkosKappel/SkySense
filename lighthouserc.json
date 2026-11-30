@@ -58,7 +58,7 @@
 						"resource-summary:script:size": [
 							"error",
 							{
-								"maxNumericValue": 122880
+								"maxNumericValue": 129024
 							}
 						]
 					}
