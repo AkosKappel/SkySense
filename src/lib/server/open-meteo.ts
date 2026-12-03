@@ -394,7 +394,7 @@ export async function fetchModels(
 ): Promise<ModelRun[]> {
 	const { lat, lon } = roundCoordinates(coordinates);
 	if (useFixtures()) {
-		return toModelRuns(fixtures[`./fixtures/models-${nearestFixture({ lat, lon })}.json`].default);
+		return toModelRuns(await fixture(`models-${nearestFixture({ lat, lon })}`));
 	}
 	const url = new URL(FORECAST_URL);
 	url.search = new URLSearchParams({
@@ -488,7 +488,7 @@ export async function fetchClimate(
 	const { lat, lon } = roundCoordinates(coordinates);
 	if (useFixtures()) {
 		const name = nearestFixture({ lat, lon });
-		return toClimate(fixtures[`./fixtures/climate-${name}.json`].default, month);
+		return toClimate(await fixture(`climate-${name}`), month);
 	}
 	const lastYear = `${Number(month.slice(0, 4)) - 1}${month.slice(4)}-01`;
 	const url = new URL(ARCHIVE_URL);
@@ -545,7 +545,7 @@ export async function fetchHistory(
 	const { lat, lon } = roundCoordinates(coordinates);
 	if (useFixtures()) {
 		const name = nearestFixture({ lat, lon });
-		return toHistory(fixtures[`./fixtures/history-${name}.json`].default).filter(
+		return toHistory(await fixture(`history-${name}`)).filter(
 			(d) => d.date >= from && d.date <= to
 		);
 	}
@@ -625,7 +625,7 @@ export async function fetchRecord(
 	fetchFn: typeof fetch = fetch
 ): Promise<ClimateRecord> {
 	if (useFixtures()) {
-		return toRecord(fixtures[`./fixtures/record-${nearestFixture(cell)}.json`].default);
+		return toRecord(await fixture(`record-${nearestFixture(cell)}`));
 	}
 	const url = new URL(ARCHIVE_URL);
 	url.search = new URLSearchParams({
@@ -680,8 +680,10 @@ export async function fetchProjection(
 	fetchFn: typeof fetch = fetch
 ): Promise<Projection | null> {
 	if (useFixtures()) {
-		const { base, future } = fixtures[`./fixtures/projection-${nearestFixture(cell)}.json`]
-			.default as { base: unknown; future: unknown };
+		const { base, future } = (await fixture(`projection-${nearestFixture(cell)}`)) as {
+			base: unknown;
+			future: unknown;
+		};
 		return toProjection(base, future);
 	}
 	const period = ([from, until]: readonly [number, number]) => {
@@ -732,7 +734,7 @@ export async function fetchRecent(
 ): Promise<RecentDay[]> {
 	const { lat, lon } = roundCoordinates(coordinates);
 	if (useFixtures()) {
-		return toRecent(fixtures[`./fixtures/recent-${nearestFixture({ lat, lon })}.json`].default);
+		return toRecent(await fixture(`recent-${nearestFixture({ lat, lon })}`));
 	}
 	const url = new URL(FORECAST_URL);
 	url.search = new URLSearchParams({
@@ -800,7 +802,7 @@ export async function fetchHindcast(
 ): Promise<HindcastDay[]> {
 	const { lat, lon } = roundCoordinates(coordinates);
 	if (useFixtures()) {
-		return toHindcast(fixtures[`./fixtures/hindcast-${nearestFixture({ lat, lon })}.json`].default);
+		return toHindcast(await fixture(`hindcast-${nearestFixture({ lat, lon })}`));
 	}
 	const url = new URL(PREVIOUS_RUNS_URL);
 	url.search = new URLSearchParams({
@@ -848,7 +850,7 @@ export async function fetchGarden(
 ): Promise<GardenDay[]> {
 	const { lat, lon } = roundCoordinates(coordinates);
 	if (useFixtures()) {
-		return toGarden(fixtures[`./fixtures/garden-${nearestFixture({ lat, lon })}.json`].default);
+		return toGarden(await fixture(`garden-${nearestFixture({ lat, lon })}`));
 	}
 	const url = new URL(FORECAST_URL);
 	url.search = new URLSearchParams({
@@ -910,7 +912,7 @@ export async function fetchGrid(
 ): Promise<GridCell[]> {
 	const { lat, lon } = roundCoordinates(coordinates);
 	if (useFixtures()) {
-		return toGrid(fixtures[`./fixtures/grid-${nearestFixture({ lat, lon })}.json`].default);
+		return toGrid(await fixture(`grid-${nearestFixture({ lat, lon })}`));
 	}
 	const points = gridPoints({ lat, lon }, GRID_STEPS, GRID_DEGREES).map(inRange);
 	const url = new URL(FORECAST_URL);
@@ -982,7 +984,7 @@ export async function fetchArea(
 	const { lat, lon } = roundCoordinates(coordinates);
 	if (useFixtures()) {
 		const name = nearestFixture({ lat, lon });
-		return onDate(toArea(fixtures[`./fixtures/area-${name}.json`].default), date);
+		return onDate(toArea(await fixture(`area-${name}`)), date);
 	}
 	const points = areaPoints({ lat, lon }).map(inRange);
 	const url = new URL(FORECAST_URL);
@@ -1012,7 +1014,7 @@ export function toRadarFrames(raw: unknown): RadarFrames {
 }
 
 export async function fetchRadarFrames(fetchFn: typeof fetch = fetch): Promise<RadarFrames> {
-	if (useFixtures()) return toRadarFrames(fixtures['./fixtures/radar-frames.json'].default);
+	if (useFixtures()) return toRadarFrames(await fixture('radar-frames'));
 	return toRadarFrames(await getJson(new URL(RADAR_URL), fetchFn));
 }
 
@@ -1059,7 +1061,12 @@ export function toPlaces(raw: unknown, country?: string): Place[] {
 }
 
 // Recorded responses (T-08) for tests, e2e and screenshots: set SKYSENSE_FIXTURES=1.
-const fixtures = import.meta.glob<{ default: unknown }>('./fixtures/*.json', { eager: true });
+// Lazy, so production loads none of them.
+const fixtures = import.meta.glob<{ default: unknown }>('./fixtures/*.json');
+
+async function fixture(name: string): Promise<unknown> {
+	return (await fixtures[`./fixtures/${name}.json`]?.())?.default;
+}
 const fixturePlaces: Record<string, Coordinates> = {
 	bratislava: { lat: 48.15, lon: 17.11 },
 	madrid: { lat: 40.42, lon: -3.7 },
@@ -1114,16 +1121,15 @@ export async function fetchForecast(
 	demo?: DemoScenario
 ): Promise<Forecast> {
 	const { lat, lon } = roundCoordinates(coordinates);
-	if (useFixtures() && demo)
-		return toForecast(fixtures[`./fixtures/scenario-${demo}.json`].default);
+	if (useFixtures() && demo) return toForecast(await fixture(`scenario-${demo}`));
 	if (useFixtures()) {
 		const name = nearestFixture({ lat, lon });
 		return withAir(
 			withSpread(
-				toForecast(fixtures[`./fixtures/forecast-${name}.json`].default),
-				toSpread(fixtures[`./fixtures/ensemble-${name}.json`].default)
+				toForecast(await fixture(`forecast-${name}`)),
+				toSpread(await fixture(`ensemble-${name}`))
 			),
-			toAir(fixtures[`./fixtures/air-${name}.json`].default)
+			toAir(await fixture(`air-${name}`))
 		);
 	}
 
@@ -1225,7 +1231,7 @@ export async function reverseGeocode(
 ): Promise<string | null> {
 	const { lat, lon } = roundCoordinates(coordinates);
 	if (useFixtures()) {
-		return toAreaName(fixtures[`./fixtures/reverse-${nearestFixture({ lat, lon })}.json`].default);
+		return toAreaName(await fixture(`reverse-${nearestFixture({ lat, lon })}`));
 	}
 	await reverseSlot();
 	const url = new URL(REVERSE_URL);
@@ -1258,9 +1264,7 @@ export async function countryAt(
 ): Promise<string | null> {
 	const { lat, lon } = roundCoordinates(coordinates);
 	if (useFixtures()) {
-		return toCountryCode(
-			fixtures[`./fixtures/reverse-${nearestFixture({ lat, lon })}.json`].default
-		);
+		return toCountryCode(await fixture(`reverse-${nearestFixture({ lat, lon })}`));
 	}
 	await reverseSlot();
 	const url = new URL(REVERSE_URL);
@@ -1300,8 +1304,8 @@ export async function fetchHolidays(
 	fetchFn: typeof fetch = fetch
 ): Promise<Holiday[]> {
 	if (useFixtures()) {
-		const recorded = fixtures[`./fixtures/holidays-${country}-${year}.json`];
-		return recorded ? toHolidays(recorded.default) : [];
+		const recorded = await fixture(`holidays-${country}-${year}`);
+		return recorded ? toHolidays(recorded) : [];
 	}
 	const response = await fetchFn(`${HOLIDAYS_URL}/${year}/${country.toUpperCase()}`, {
 		signal: AbortSignal.timeout(8000)
@@ -1339,7 +1343,7 @@ export async function fetchMarine(
 	fetchFn: typeof fetch = fetch
 ): Promise<MarineHour[]> {
 	if (useFixtures()) {
-		return toMarine(fixtures[`./fixtures/marine-${nearestFixture({ lat, lon })}.json`].default);
+		return toMarine(await fixture(`marine-${nearestFixture({ lat, lon })}`));
 	}
 	const url = new URL(MARINE_URL);
 	url.search = new URLSearchParams({
@@ -1374,8 +1378,8 @@ export async function fetchNowcast(
 	fetchFn: typeof fetch = fetch
 ): Promise<NowcastStep[] | null> {
 	if (useFixtures()) {
-		const recorded = fixtures[`./fixtures/nowcast-${nearestFixture({ lat, lon })}.json`];
-		return recorded ? toNowcast(recorded.default) : null;
+		const recorded = await fixture(`nowcast-${nearestFixture({ lat, lon })}`);
+		return recorded ? toNowcast(recorded) : null;
 	}
 	const url = new URL(FORECAST_URL);
 	url.search = new URLSearchParams({
@@ -1402,7 +1406,7 @@ export async function searchPlaces(
 	fetchFn: typeof fetch = fetch
 ): Promise<Place[]> {
 	if (useFixtures()) {
-		const all = toPlaces(fixtures['./fixtures/places-bratisl.json'].default, country);
+		const all = toPlaces(await fixture('places-bratisl'), country);
 		return all.filter((p) => p.name.toLowerCase().startsWith(query.toLowerCase().slice(0, 3)));
 	}
 	const url = new URL(GEOCODING_URL);
