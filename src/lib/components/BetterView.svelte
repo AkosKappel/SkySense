@@ -10,7 +10,7 @@
 		type Comfort
 	} from '#lib/activities.js';
 	import { activityChoice } from '#lib/activity-choice.svelte.js';
-	import { addBasemap } from '#lib/basemap.js';
+	import { addBasemap, loadLeaflet } from '#lib/basemap.js';
 	import {
 		betterAnswer,
 		distanceAndDirection,
@@ -149,8 +149,7 @@
 	onMount(() => {
 		let cancelled = false;
 		(async () => {
-			const L = await import('leaflet');
-			await import('leaflet/dist/leaflet.css');
+			const L = await loadLeaflet();
 			if (cancelled || !container) return;
 			leaflet = L;
 			// Arrow keys move between squares here, so Leaflet's own keyboard panning is off.

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Check, MapPin, X } from '@lucide/svelte';
 	import type { Map as LeafletMap } from 'leaflet';
-	import { addBasemap } from '#lib/basemap.js';
+	import { addBasemap, loadLeaflet } from '#lib/basemap.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { areaName } from '#lib/open-live.js';
 	import type { SavedPlace } from '#lib/places.svelte.js';
@@ -40,7 +40,7 @@
 		let cancelled = false;
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		void (async () => {
-			const [L] = await Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]);
+			const L = await loadLeaflet();
 			if (cancelled || !container) return;
 			map = L.map(container, {
 				center: [start.lat, start.lon],

@@ -3,7 +3,7 @@
 	import type { Map as LeafletMap } from 'leaflet';
 	import { CARTO_BASEMAP_KEY } from '$app/env/public';
 	import { resolve } from '$app/paths';
-	import { addBasemap } from '#lib/basemap.js';
+	import { addBasemap, addPlaceDot, loadLeaflet, radarTiles } from '#lib/basemap.js';
 	import type { Formatter } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { startZoom, RADAR_MAX_ZOOM, type RadarFrames } from '#lib/radar.js';
@@ -36,11 +36,10 @@
 		let cancelled = false;
 		void (async () => {
 			const [L, radar] = await Promise.all([
-				import('leaflet'),
+				loadLeaflet(),
 				fetch('/api/radar')
 					.then((r) => (r.ok ? (r.json() as Promise<RadarFrames>) : null))
-					.catch(() => null),
-				import('leaflet/dist/leaflet.css')
+					.catch(() => null)
 			]);
 			if (cancelled || !container) return;
 			map = L.map(container, {
@@ -60,7 +59,7 @@
 			addBasemap(L, map);
 			const frame = radar?.frames.at(-1);
 			if (frame) {
-				L.tileLayer(`${radar!.host}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`, {
+				L.tileLayer(radarTiles(radar!.host, frame.path), {
 					maxNativeZoom: RADAR_MAX_ZOOM,
 					opacity: 0.75
 				}).addTo(map);
@@ -68,15 +67,7 @@
 			} else {
 				failed = true;
 			}
-			const token = (name: string) => getComputedStyle(container!).getPropertyValue(name);
-			L.circleMarker([coordinates.lat, coordinates.lon], {
-				radius: 6,
-				color: token('--color-ink'),
-				weight: 2,
-				fillOpacity: 1,
-				fillColor: token('--color-sun'),
-				interactive: false
-			}).addTo(map);
+			addPlaceDot(L, map, container, coordinates);
 			// A full load, like the link below and the header's map button: the map page builds its
 			// own map on mount.
 			map.on('click', () => location.assign(mapHref));

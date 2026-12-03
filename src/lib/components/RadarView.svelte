@@ -11,7 +11,7 @@
 	import type { Layer, Map as LeafletMap, TileLayer } from 'leaflet';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { addBasemap } from '#lib/basemap.js';
+	import { addBasemap, addPlaceDot, loadLeaflet, radarTiles } from '#lib/basemap.js';
 	import { openForecastAt } from '#lib/open-live.js';
 	import type { Formatter } from '#lib/format.js';
 	import { pageName, savedPlaces } from '#lib/places.svelte.js';
@@ -180,11 +180,12 @@
 		document.addEventListener('fullscreenchange', onFullscreenChange);
 		(async () => {
 			const query = `lat=${coordinates.lat}&lon=${coordinates.lon}`;
-			const [frames, gridCells] = await Promise.all([
+			const [frames, gridCells, L] = await Promise.all([
 				fetch('/api/radar').then((r) => (r.ok ? (r.json() as Promise<RadarFrames>) : null)),
 				fetch(`/api/rain-grid?${query}`).then((r) =>
 					r.ok ? (r.json() as Promise<GridCell[]>) : []
-				)
+				),
+				loadLeaflet()
 			]);
 			if (cancelled) return;
 			if (!frames) {
@@ -195,9 +196,7 @@
 			grid = gridCells;
 			index = Math.max(0, frames.frames.length - 1);
 
-			const L = await import('leaflet');
-			await import('leaflet/dist/leaflet.css');
-			if (cancelled || !container) return;
+			if (!container) return;
 			leaflet = L;
 			map = L.map(container, {
 				center: [coordinates.lat, coordinates.lon],
@@ -212,15 +211,7 @@
 			map.attributionControl.addAttribution(
 				'Radar <a href="https://www.rainviewer.com/">RainViewer</a> · Forecast <a href="https://open-meteo.com/">Open-Meteo</a>'
 			);
-			const token = (name: string) => getComputedStyle(container!).getPropertyValue(name);
-			L.circleMarker([coordinates.lat, coordinates.lon], {
-				radius: 6,
-				color: token('--color-ink'),
-				weight: 2,
-				fillOpacity: 1,
-				fillColor: token('--color-sun'),
-				interactive: false
-			}).addTo(map);
+			addPlaceDot(L, map, container, coordinates);
 			addSavedPlaces(L, map);
 			// A click or tap anywhere opens the forecast there (M-04); search is the keyboard's way.
 			map.on('click', (event) => {
@@ -272,7 +263,7 @@
 
 	/** A radar frame's tile layer, made (hidden, so its tiles start loading) the first time. */
 	function radarLayer(L: typeof import('leaflet'), path: string) {
-		return (radarLayers[path] ??= L.tileLayer(`${radar!.host}${path}/256/{z}/{x}/{y}/2/1_1.png`, {
+		return (radarLayers[path] ??= L.tileLayer(radarTiles(radar!.host, path), {
 			maxNativeZoom: RADAR_MAX_ZOOM,
 			opacity: 0,
 			className: 'radar-frame'
