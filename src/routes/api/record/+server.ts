@@ -1,8 +1,8 @@
 import { error, json } from '@sveltejs/kit';
-import { fetchRecord, WeatherServiceError } from '#lib/server/open-meteo.js';
+import { fetchRecord } from '#lib/server/open-meteo.js';
+import { coordinatesParam, upstream } from '#lib/server/params.js';
 import { memo } from '#lib/server/memo.js';
 import { era5Cell } from '#lib/trend.js';
-import { parseCoordinates } from '#lib/weather.js';
 import type { RequestHandler } from './$types';
 
 const DAY = 86_400_000;
@@ -10,11 +10,7 @@ const DAY = 86_400_000;
 const ERA5_SETTLED_MS = 10 * DAY;
 
 export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
-	const parsed = parseCoordinates(
-		`${url.searchParams.get('lat') ?? ''},${url.searchParams.get('lon') ?? ''}`
-	);
-	if (!parsed) error(400, 'lat and lon must be valid coordinates');
-	const cell = era5Cell(parsed);
+	const cell = era5Cell(coordinatesParam(url));
 	// `until` is in the URL so the CDN's year-long copy ends when a new year joins the record. The
 	// place's date and this UTC clock may differ by up to 14 hours around 10 January, so the year
 	// before (places behind UTC) and after (places ahead, whose year ERA5 already holds) are fine too.
@@ -23,7 +19,7 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 	if (!Number.isInteger(lastYear) || Math.abs(lastYear - whole) > 1)
 		error(400, `until must be ${whole}`);
 
-	try {
+	return upstream(async () => {
 		const record = await memo(`record:${cell.lat},${cell.lon}:${lastYear}`, DAY, () =>
 			fetchRecord(cell, lastYear, fetch)
 		);
@@ -31,8 +27,5 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 		// CDN keeps each cell's answer for a year, until a new year joins the record.
 		setHeaders({ 'cache-control': 'public, max-age=86400, s-maxage=31536000' });
 		return json(record);
-	} catch (cause) {
-		if (cause instanceof WeatherServiceError) error(502, 'Weather service unavailable');
-		throw cause;
-	}
+	});
 };

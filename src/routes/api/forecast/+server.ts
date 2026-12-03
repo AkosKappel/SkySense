@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { json } from '@sveltejs/kit';
 import {
 	countryAt,
 	demoScenarios,
@@ -6,15 +6,15 @@ import {
 	fetchHolidays,
 	fetchMarine,
 	fetchNowcast,
-	WeatherServiceError,
 	type DemoScenario
 } from '#lib/server/open-meteo.js';
+import { coordinatesParam, upstream } from '#lib/server/params.js';
 import { memo } from '#lib/server/memo.js';
 import { skyEvents } from '#lib/server/sky.js';
 import { auroraTonight, fetchKp } from '#lib/server/aurora.js';
 import { holidaysWithin, languagesOf, type PlaceHolidays } from '#lib/holidays.js';
 import { seaToday } from '#lib/sea.js';
-import { parseCoordinates, roundCoordinates, type Coordinates } from '#lib/weather.js';
+import type { Coordinates } from '#lib/weather.js';
 import type { RequestHandler } from './$types';
 
 const MINUTE = 60_000;
@@ -59,11 +59,7 @@ async function placeHolidays(coordinates: Coordinates, fetchFn: typeof fetch) {
 }
 
 export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
-	const parsed = parseCoordinates(
-		`${url.searchParams.get('lat') ?? ''},${url.searchParams.get('lon') ?? ''}`
-	);
-	if (!parsed) error(400, 'lat and lon must be valid coordinates');
-	const coordinates = roundCoordinates(parsed);
+	const coordinates = coordinatesParam(url);
 
 	// Only honoured with fixtures on (fetchForecast checks), so production ignores it.
 	const demoParam = url.searchParams.get('demo');
@@ -81,7 +77,7 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 			fetchMarine(coordinates, fetch)
 		)
 	);
-	try {
+	return upstream(async () => {
 		// The health check shares this cache entry, so the moon is added after it, not inside it.
 		const forecast = await memo(
 			`forecast:${coordinates.lat},${coordinates.lon}:${demo ?? ''}`,
@@ -118,8 +114,5 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 			...(sea && { sea }),
 			...(nowcast?.length && { nowcast })
 		});
-	} catch (cause) {
-		if (cause instanceof WeatherServiceError) error(502, 'Weather service unavailable');
-		throw cause;
-	}
+	});
 };

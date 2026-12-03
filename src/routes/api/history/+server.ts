@@ -1,28 +1,22 @@
 import { error, json } from '@sveltejs/kit';
-import { fetchHistory, WeatherServiceError } from '#lib/server/open-meteo.js';
+import { fetchHistory } from '#lib/server/open-meteo.js';
+import { coordinatesParam, dateParam, upstream } from '#lib/server/params.js';
 import { memo } from '#lib/server/memo.js';
 import { FIRST_DAY } from '#lib/history.js';
-import { parseCoordinates, roundCoordinates } from '#lib/weather.js';
 import type { RequestHandler } from './$types';
 
 const HOUR = 3_600_000;
 const DAY = 86_400_000;
-const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !isNaN(Date.parse(value));
 
 export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
-	const parsed = parseCoordinates(
-		`${url.searchParams.get('lat') ?? ''},${url.searchParams.get('lon') ?? ''}`
-	);
-	if (!parsed) error(400, 'lat and lon must be valid coordinates');
-	const coordinates = roundCoordinates(parsed);
-	const from = url.searchParams.get('from') ?? '';
-	const to = url.searchParams.get('to') ?? '';
-	if (!isDate(from) || !isDate(to)) error(400, 'from and to must be YYYY-MM-DD');
+	const coordinates = coordinatesParam(url);
+	const from = dateParam(url, 'from');
+	const to = dateParam(url, 'to');
 	// A year at most keeps each archive request light (a few calls against Open-Meteo's limits).
 	const days = (Date.parse(to) - Date.parse(from)) / DAY;
 	if (from < FIRST_DAY || days < 0 || days > 365) error(400, 'from to to must be a year at most');
 
-	try {
+	return upstream(async () => {
 		const history = await memo(
 			`history:${coordinates.lat},${coordinates.lon}:${from}:${to}`,
 			6 * HOUR,
@@ -37,8 +31,5 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 				: 'public, max-age=3600, s-maxage=21600'
 		});
 		return json(history);
-	} catch (cause) {
-		if (cause instanceof WeatherServiceError) error(502, 'Weather service unavailable');
-		throw cause;
-	}
+	});
 };

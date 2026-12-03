@@ -1,6 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import { isLocale } from '#lib/paraglide/runtime.js';
-import { searchPlaces, WeatherServiceError } from '#lib/server/open-meteo.js';
+import { searchPlaces } from '#lib/server/open-meteo.js';
+import { upstream } from '#lib/server/params.js';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
@@ -11,12 +12,9 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 	if (!isLocale(language)) error(400, 'lang must be a supported language');
 	if (country && !/^[A-Z]{2}$/.test(country)) error(400, 'country must be a two-letter code');
 
-	try {
+	return upstream(async () => {
 		const places = await searchPlaces(query, language, country, fetch);
 		setHeaders({ 'cache-control': 'public, max-age=3600, s-maxage=86400, stale-if-error=604800' });
 		return json(places);
-	} catch (cause) {
-		if (cause instanceof WeatherServiceError) error(502, 'Place search unavailable');
-		throw cause;
-	}
+	}, 'Place search unavailable');
 };

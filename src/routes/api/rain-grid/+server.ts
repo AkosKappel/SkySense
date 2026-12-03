@@ -1,19 +1,15 @@
-import { error, json } from '@sveltejs/kit';
-import { fetchGrid, WeatherServiceError } from '#lib/server/open-meteo.js';
+import { json } from '@sveltejs/kit';
+import { fetchGrid } from '#lib/server/open-meteo.js';
+import { coordinatesParam, upstream } from '#lib/server/params.js';
 import { memo } from '#lib/server/memo.js';
-import { parseCoordinates, roundCoordinates } from '#lib/weather.js';
 import type { RequestHandler } from './$types';
 
 const MINUTE = 60_000;
 
 export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
-	const parsed = parseCoordinates(
-		`${url.searchParams.get('lat') ?? ''},${url.searchParams.get('lon') ?? ''}`
-	);
-	if (!parsed) error(400, 'lat and lon must be valid coordinates');
-	const coordinates = roundCoordinates(parsed);
+	const coordinates = coordinatesParam(url);
 
-	try {
+	return upstream(async () => {
 		const cells = await memo(`grid:${coordinates.lat},${coordinates.lon}`, 10 * MINUTE, () =>
 			fetchGrid(coordinates, fetch)
 		);
@@ -22,8 +18,5 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 				'public, max-age=300, s-maxage=900, stale-while-revalidate=600, stale-if-error=86400'
 		});
 		return json(cells);
-	} catch (cause) {
-		if (cause instanceof WeatherServiceError) error(502, 'Weather service unavailable');
-		throw cause;
-	}
+	});
 };
