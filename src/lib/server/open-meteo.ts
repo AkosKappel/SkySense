@@ -22,7 +22,7 @@ import {
 	type Projection
 } from '#lib/projection.js';
 import { areaPoints, type AreaCell } from '#lib/better.js';
-import { gridPoints } from '#lib/grid.js';
+import { gridPoints, inRange } from '#lib/grid.js';
 import type { GridCell, RadarFrames } from '#lib/radar.js';
 import { pressureAt } from '#lib/pressure.js';
 import type { RecentDay } from '#lib/recent.js';
@@ -912,7 +912,7 @@ export async function fetchGrid(
 	if (useFixtures()) {
 		return toGrid(fixtures[`./fixtures/grid-${nearestFixture({ lat, lon })}.json`].default);
 	}
-	const points = gridPoints({ lat, lon }, GRID_STEPS, GRID_DEGREES);
+	const points = gridPoints({ lat, lon }, GRID_STEPS, GRID_DEGREES).map(inRange);
 	const url = new URL(FORECAST_URL);
 	url.search = new URLSearchParams({
 		latitude: points.map((p) => p.lat).join(','),
@@ -984,7 +984,7 @@ export async function fetchArea(
 		const name = nearestFixture({ lat, lon });
 		return onDate(toArea(fixtures[`./fixtures/area-${name}.json`].default), date);
 	}
-	const points = areaPoints({ lat, lon });
+	const points = areaPoints({ lat, lon }).map(inRange);
 	const url = new URL(FORECAST_URL);
 	url.search = new URLSearchParams({
 		latitude: points.map((p) => p.lat).join(','),
@@ -1200,9 +1200,23 @@ export function toAreaName(raw: unknown): string | null {
 	return area?.trim().slice(0, 80) || null;
 }
 
-/** Nominatim allows one request a second; a second one sooner is skipped, not queued. */
+/** Nominatim allows one request a second per app; calls on one instance take turns. */
 const REVERSE_GAP_MS = 1000;
+const REVERSE_MAX_WAIT_MS = 3000;
 let lastReverse = 0;
+
+/**
+ * Waits for this instance's next one-a-second slot, so a place name and a country asked for in the
+ * same second (compare, a wall with a second place) both get answers. Gives up when the queue is
+ * longer than a few seconds, so a burst cannot hold requests open.
+ */
+async function reverseSlot() {
+	const now = Date.now();
+	const slot = Math.max(now, lastReverse + REVERSE_GAP_MS);
+	if (slot - now > REVERSE_MAX_WAIT_MS) throw new WeatherServiceError('Reverse geocoder busy');
+	lastReverse = slot;
+	if (slot > now) await new Promise((resolve) => setTimeout(resolve, slot - now));
+}
 
 export async function reverseGeocode(
 	coordinates: Coordinates,
@@ -1213,9 +1227,7 @@ export async function reverseGeocode(
 	if (useFixtures()) {
 		return toAreaName(fixtures[`./fixtures/reverse-${nearestFixture({ lat, lon })}.json`].default);
 	}
-	const now = Date.now();
-	if (now - lastReverse < REVERSE_GAP_MS) throw new WeatherServiceError('Reverse geocoder busy');
-	lastReverse = now;
+	await reverseSlot();
 	const url = new URL(REVERSE_URL);
 	url.search = new URLSearchParams({
 		lat: String(lat),
@@ -1250,9 +1262,7 @@ export async function countryAt(
 			fixtures[`./fixtures/reverse-${nearestFixture({ lat, lon })}.json`].default
 		);
 	}
-	const now = Date.now();
-	if (now - lastReverse < REVERSE_GAP_MS) throw new WeatherServiceError('Reverse geocoder busy');
-	lastReverse = now;
+	await reverseSlot();
 	const url = new URL(REVERSE_URL);
 	url.search = new URLSearchParams({
 		lat: String(lat),

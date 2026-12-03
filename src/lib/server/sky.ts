@@ -11,6 +11,7 @@ import {
 	SearchRiseSet,
 	type AstroTime
 } from 'astronomy-engine';
+import { nightOf } from '#lib/meteors.js';
 import type { Coordinates, Planet, Sky, SkyEclipse } from '#lib/weather.js';
 
 const DAY_MS = 86_400_000;
@@ -60,7 +61,7 @@ export function skyEvents(coordinates: Coordinates, now: string, utcOffsetSecond
 		fullMoon: local(SearchMoonPhase(180, start, 31))!,
 		newMoon: local(SearchMoonPhase(0, start, 31))!,
 		eclipse: nextEclipse(observer, start, local),
-		planets: planetsTonight(observer, `${now.slice(0, 10)}T12:00`, offset)
+		planets: planetsTonight(observer, `${nightOf(now)}T12:00`, offset)
 	};
 }
 

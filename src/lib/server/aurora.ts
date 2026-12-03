@@ -1,5 +1,6 @@
 import { SKYSENSE_FIXTURES } from '$app/env/private';
 import { z } from 'zod';
+import { nightOf } from '#lib/meteors.js';
 import type { Coordinates, Sky } from '#lib/weather.js';
 import kpFixture from './fixtures/kp-forecast.json';
 
@@ -50,7 +51,7 @@ export function auroraTonight(
 	utcOffsetSeconds: number
 ): Sky['aurora'] {
 	const offset = utcOffsetSeconds * 1000;
-	const from = Date.parse(`${now.slice(0, 10)}T18:00Z`) - offset;
+	const from = Date.parse(`${nightOf(now)}T18:00Z`) - offset;
 	const to = from + 12 * 3_600_000;
 	const tonight = slots.filter((slot) => {
 		const start = Date.parse(`${slot.start}Z`);

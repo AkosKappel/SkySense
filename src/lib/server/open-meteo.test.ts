@@ -287,19 +287,35 @@ describe('reverse geocoding', () => {
 		expect(() => toAreaName({ name: 42 })).toThrow(WeatherServiceError);
 	});
 
-	it("identifies the app, asks in the reader's language and skips a second request within a second", async () => {
-		const fetchFn = vi.fn<typeof fetch>(async () => Response.json(reverseBratislava));
-		expect(await reverseGeocode({ lat: 48.1512, lon: 17.1077 }, 'sk', fetchFn)).toBe('Bratislava');
-		const [input, init] = fetchFn.mock.calls[0];
-		const url = new URL(String(input));
-		expect(url.hostname).toBe('nominatim.openstreetmap.org');
-		expect(url.searchParams.get('lat')).toBe('48.15');
-		expect(url.searchParams.get('accept-language')).toBe('sk');
-		expect(new Headers(init?.headers).get('user-agent')).toContain('SkySense');
-		await expect(reverseGeocode({ lat: 40.42, lon: -3.7 }, 'en', fetchFn)).rejects.toThrow(
-			WeatherServiceError
-		);
-		expect(fetchFn).toHaveBeenCalledTimes(1);
+	it("identifies the app, asks in the reader's language and spaces requests a second apart", async () => {
+		vi.useFakeTimers();
+		try {
+			const fetchFn = vi.fn<typeof fetch>(async () => Response.json(reverseBratislava));
+			expect(await reverseGeocode({ lat: 48.1512, lon: 17.1077 }, 'sk', fetchFn)).toBe(
+				'Bratislava'
+			);
+			const [input, init] = fetchFn.mock.calls[0];
+			const url = new URL(String(input));
+			expect(url.hostname).toBe('nominatim.openstreetmap.org');
+			expect(url.searchParams.get('lat')).toBe('48.15');
+			expect(url.searchParams.get('accept-language')).toBe('sk');
+			expect(new Headers(init?.headers).get('user-agent')).toContain('SkySense');
+
+			// A second place in the same second waits its turn instead of failing (compare, a wall
+			// with a second place); a queue longer than three seconds gives up.
+			const queued = [1, 2, 3].map(() => reverseGeocode({ lat: 40.42, lon: -3.7 }, 'en', fetchFn));
+			await expect(reverseGeocode({ lat: 40.42, lon: -3.7 }, 'en', fetchFn)).rejects.toThrow(
+				WeatherServiceError
+			);
+			expect(fetchFn).toHaveBeenCalledTimes(1);
+			await vi.advanceTimersByTimeAsync(1000);
+			expect(fetchFn).toHaveBeenCalledTimes(2);
+			await vi.advanceTimersByTimeAsync(2000);
+			expect(await Promise.all(queued)).toEqual(['Bratislava', 'Bratislava', 'Bratislava']);
+			expect(fetchFn).toHaveBeenCalledTimes(4);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });
 

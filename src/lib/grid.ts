@@ -21,3 +21,14 @@ export function gridPoints(
 	}
 	return points;
 }
+
+/**
+ * The same point as weather services accept it: longitude within ±180, latitude within ±90. Grids
+ * near the date line or a pole reach past them; the map keeps drawing the unwrapped points.
+ */
+export function inRange({ lat, lon }: Coordinates): Coordinates {
+	return {
+		lat: Math.min(90, Math.max(-90, lat)),
+		lon: Math.round((((((lon + 180) % 360) + 360) % 360) - 180) * 100) / 100
+	};
+}

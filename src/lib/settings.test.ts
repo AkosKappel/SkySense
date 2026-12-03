@@ -9,7 +9,15 @@ describe('localPath', () => {
 	});
 
 	it('never sends the reader to another site', () => {
-		for (const value of [null, '', 'https://example.com', '//example.com', '/\\example.com']) {
+		for (const value of [
+			null,
+			'',
+			'https://example.com',
+			'//example.com',
+			'/\\example.com',
+			'/\t/example.com',
+			'/\n/example.com'
+		]) {
 			expect(localPath(value)).toBe('/');
 		}
 	});

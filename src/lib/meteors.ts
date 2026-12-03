@@ -29,6 +29,16 @@ export function meteorPeak(today: string): { shower: Shower; days: 0 | 1 } | nul
 export const CLOUDY_NIGHT = 75;
 
 /**
+ * The date whose evening the night at a local time belongs to: before 06:00 it is still the night
+ * that began the evening before, so "tonight" at 01:00 means the dark hours now, not the next ones.
+ */
+export function nightOf(time: string): string {
+	const date = time.slice(0, 10);
+	if (Number(time.slice(11, 13)) >= 6) return date;
+	return new Date(Date.parse(`${date}T00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+}
+
+/**
  * Mean cloud cover from 22:00 on `date` to 03:00 the next morning, for whether a shower, the
  * planets or the aurora can be seen; null when the forecast has no cloud cover for those hours.
  */

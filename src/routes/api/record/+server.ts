@@ -16,10 +16,12 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 	if (!parsed) error(400, 'lat and lon must be valid coordinates');
 	const cell = era5Cell(parsed);
 	// `until` is in the URL so the CDN's year-long copy ends when a new year joins the record. The
-	// place's date and this clock may differ around 10 January, so the year before is fine too.
+	// place's date and this UTC clock may differ by up to 14 hours around 10 January, so the year
+	// before (places behind UTC) and after (places ahead, whose year ERA5 already holds) are fine too.
 	const whole = new Date(Date.now() - ERA5_SETTLED_MS).getUTCFullYear() - 1;
 	const lastYear = Number(url.searchParams.get('until'));
-	if (lastYear !== whole && lastYear !== whole - 1) error(400, `until must be ${whole}`);
+	if (!Number.isInteger(lastYear) || Math.abs(lastYear - whole) > 1)
+		error(400, `until must be ${whole}`);
 
 	try {
 		const record = await memo(`record:${cell.lat},${cell.lon}:${lastYear}`, DAY, () =>

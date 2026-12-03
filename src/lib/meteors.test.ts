@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { meteorPeak, nightClouds } from './meteors.js';
+import { meteorPeak, nightClouds, nightOf } from './meteors.js';
 
 describe('meteorPeak', () => {
 	it('names the shower that peaks tonight or tomorrow night', () => {
@@ -29,5 +29,14 @@ describe('nightClouds', () => {
 
 	it('gives null when the hours have no cloud cover', () => {
 		expect(nightClouds([hour('2026-11-30T23:00')], '2026-11-30')).toBeNull();
+	});
+});
+
+describe('nightOf', () => {
+	it('keeps the night that began the evening before until 06:00, across a month', () => {
+		expect(nightOf('2026-12-01T01:00')).toBe('2026-11-30');
+		expect(nightOf('2026-12-01T05:59')).toBe('2026-11-30');
+		expect(nightOf('2026-12-01T06:00')).toBe('2026-12-01');
+		expect(nightOf('2026-12-01T21:00')).toBe('2026-12-01');
 	});
 });

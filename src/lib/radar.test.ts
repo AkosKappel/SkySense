@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import bratislavaGrid from '#lib/server/fixtures/grid-bratislava.json';
 import frames from '#lib/server/fixtures/radar-frames.json';
-import { gridPoints } from '#lib/grid.js';
+import { gridPoints, inRange } from '#lib/grid.js';
 import { toGrid, toRadarFrames } from '#lib/server/open-meteo.js';
 import {
 	clearerSide,
@@ -48,6 +48,18 @@ describe('rain grid', () => {
 		expect(points[0].lat).toBeCloseTo(48.75);
 		// 0.3° of latitude is about 33 km; at 48° that takes about 0.45° of longitude.
 		expect(points[13].lon - points[12].lon).toBeCloseTo(0.45, 1);
+	});
+
+	it('asks the weather service for points across the date line and near a pole in range', () => {
+		const fiji = gridPoints({ lat: -16.78, lon: 179.34 }, 3, 0.3).map(inRange);
+		expect(Math.max(...fiji.map((p) => p.lon))).toBeLessThanOrEqual(180);
+		expect(fiji.some((p) => p.lon < -179)).toBe(true);
+		const wrangel = gridPoints({ lat: 89.8, lon: -179.4 }, 2, 0.3).map(inRange);
+		for (const p of wrangel) {
+			expect(Math.abs(p.lon)).toBeLessThanOrEqual(180);
+			expect(p.lat).toBeLessThanOrEqual(90);
+		}
+		expect(inRange({ lat: 48.15, lon: 17.11 })).toEqual({ lat: 48.15, lon: 17.11 });
 	});
 
 	it('reads a recorded grid', () => {

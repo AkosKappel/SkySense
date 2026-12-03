@@ -42,7 +42,9 @@ export function readComfort(cookie: string | undefined): Comfort {
 
 /** Where a settings link sends the reader back to: a path on this site, never another site. */
 export function localPath(value: string | null): string {
-	return value?.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\')
-		? value
-		: '/';
+	// Parsed the way a browser would read it: tabs and newlines vanish and `\` counts as `/`, so
+	// `/\t/example.com` is another site. Control characters would also break the Location header.
+	if (!value?.startsWith('/') || /\p{Cc}/u.test(value)) return '/';
+	const url = new URL(value, 'http://here.invalid');
+	return url.origin === 'http://here.invalid' ? url.pathname + url.search + url.hash : '/';
 }

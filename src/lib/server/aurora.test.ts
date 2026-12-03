@@ -22,6 +22,15 @@ describe('auroraTonight', () => {
 		});
 	});
 
+	it('after midnight, answers for the night the reader is in', () => {
+		// 01:00 on 11 November is still the night of the 10th, whose 18:00 slot has the storm; the
+		// night of the 11th has no slots, so looking there would say nothing.
+		expect(auroraTonight(slots(6), tromso, '2026-11-11T01:00', 3600)).toEqual({
+			kp: 6,
+			south: false
+		});
+	});
+
 	it('needs a strong storm this far south, and says nothing without the forecast', () => {
 		expect(auroraTonight(slots(5), bratislava, '2026-11-10T09:00', 3600)).toBeNull();
 		expect(auroraTonight(slots(7), bratislava, '2026-11-10T09:00', 3600)).toMatchObject({ kp: 7 });

@@ -2,7 +2,7 @@
 	import { Moon, Sparkles, Sunset, Telescope } from '@lucide/svelte';
 	import { darkness, daylightTrend } from '#lib/daylight.js';
 	import type { Formatter } from '#lib/format.js';
-	import { CLOUDY_NIGHT, meteorPeak, nightClouds } from '#lib/meteors.js';
+	import { CLOUDY_NIGHT, meteorPeak, nightClouds, nightOf } from '#lib/meteors.js';
 	import { moon, nextPhase } from '#lib/moon.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
@@ -128,7 +128,7 @@
 			lines.push((sky.aurora.south ? m.aurora_south : m.aurora_north)({ kp }));
 		}
 		const tonight = !!sky.planets?.length || !!sky.aurora || meteorPeak(today.date)?.days === 0;
-		const clouds = nightClouds(forecast.hours, today.date);
+		const clouds = nightClouds(forecast.hours, nightOf(now.time));
 		if (tonight && clouds !== null && clouds >= CLOUDY_NIGHT) lines.push(m.sky_cloudy_tonight());
 		return lines;
 	});
