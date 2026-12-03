@@ -12,7 +12,9 @@
 </script>
 
 <ClimateTiles {coordinates} {today} {f}>
-	<DryTile {coordinates} today={today.date} {f} />
-	<GardenTile {coordinates} today={today.date} {f} />
-	<HindcastTile {coordinates} today={today.date} {f} />
+	{#snippet children(recent)}
+		<DryTile days={recent} today={today.date} {f} />
+		<GardenTile {coordinates} today={today.date} {f} />
+		<HindcastTile {coordinates} today={today.date} {f} />
+	{/snippet}
 </ClimateTiles>

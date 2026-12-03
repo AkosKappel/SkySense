@@ -27,8 +27,8 @@
 		/** Today's forecast: its high, low and rain against the normal. */
 		today: Day;
 		f: Formatter;
-		/** Short tiles stacked under the normal, beside the taller table of past years. */
-		children?: Snippet;
+		/** Short tiles stacked under the normal, beside the taller table of past years, given the recent days. */
+		children?: Snippet<[RecentDay[] | null]>;
 	} = $props();
 
 	// Loaded in the browser, not with the page: the history is extra, and the browser's request
@@ -48,7 +48,7 @@
 		return () => controller.abort();
 	});
 
-	// The days before today for "the last 7 days" (H-08); the dry tile asks for the same answer.
+	// The days before today for "the last 7 days" (H-08); passed on to the dry tile.
 	let recent = $state<RecentDay[] | null>(null);
 	$effect(() => {
 		const controller = new AbortController();
@@ -130,7 +130,7 @@
 			{/if}
 		</section>
 	{/if}
-	{@render children?.()}
+	{@render children?.(recent)}
 </div>
 
 {#if day && extremes}
