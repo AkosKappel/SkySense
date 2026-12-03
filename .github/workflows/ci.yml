@@ -63,6 +63,7 @@ jobs:
   # Desktop is enforced; mobile is Lighthouse's default emulation (slow 4G, 4x CPU), reported but
   # not enforced yet. Each runs on its own runner, side by side.
   lighthouse:
+    name: lighthouse (${{ matrix.device }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
