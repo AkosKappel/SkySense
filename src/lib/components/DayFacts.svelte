@@ -187,7 +187,7 @@
 				<Icon size={16} class="shrink-0" aria-hidden="true" />
 				{label}
 			</dt>
-			<dd class="mt-1 text-xl font-bold tabular-nums">
+			<dd class="mt-1 text-xl font-bold wrap-anywhere hyphens-auto tabular-nums">
 				<span>{value}</span>
 				{#if badge}<span class="ml-1 rounded-full px-2 py-0.5 align-middle text-sm {badge.tone}">
 						{badge.text}

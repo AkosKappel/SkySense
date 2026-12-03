@@ -50,7 +50,9 @@
 	>
 		<ArrowLeft size={18} aria-hidden="true" />
 	</a>
-	<h1 class="min-w-0 flex-1 text-2xl font-extrabold">{isToday ? m.today() : f.date(day.date)}</h1>
+	<h1 class="min-w-0 flex-1 text-2xl font-extrabold wrap-break-word hyphens-auto">
+		{isToday ? m.today() : f.date(day.date)}
+	</h1>
 	<!-- Step through the days without going back to the list; the ends of the forecast show a
 	     disabled button so the pair does not jump around. -->
 	<nav aria-label={m.days_nav()} class="flex shrink-0 gap-2 print:hidden">

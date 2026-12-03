@@ -514,7 +514,11 @@
 								'relative min-w-0',
 								tile.wide && 'md:col-span-2',
 								tile.id === 'past'
-									? ['grid content-start gap-4', tile.wide && 'md:grid-cols-2']
+									? [
+											// minmax(0, 1fr): a wide table in a tile scrolls inside it instead of widening the page.
+											'grid grid-cols-[minmax(0,1fr)] content-start gap-4',
+											tile.wide && 'md:grid-cols-2'
+										]
 									: '[&>section]:h-full',
 								editing &&
 									'rounded-3xl pt-14 outline-2 outline-offset-4 outline-veil/25 outline-dashed'

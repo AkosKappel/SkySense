@@ -297,8 +297,8 @@
 		{#each cards as card (card.label)}
 			{@const Icon = card.icon}
 			<div class="glass p-5">
-				<dt class="flex items-center gap-1.5 text-sm text-ink-muted">
-					<Icon size={16} aria-hidden="true" />
+				<dt class="flex items-center gap-1.5 text-sm wrap-anywhere hyphens-auto text-ink-muted">
+					<Icon size={16} class="shrink-0" aria-hidden="true" />
 					{card.label}
 				</dt>
 				<dd class="mt-1">

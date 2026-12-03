@@ -142,7 +142,7 @@
 					<summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
 						<Icon size={20} class="shrink-0 text-ink-muted" aria-hidden="true" />
 						<div class="min-w-0 flex-1">
-							<p class="font-semibold">{activityLabel(row.id)}</p>
+							<p class="font-semibold wrap-anywhere hyphens-auto">{activityLabel(row.id)}</p>
 							{#if row.window}
 								<p class="text-lg font-bold tabular-nums">
 									{range(row.window.from, row.window.until)}

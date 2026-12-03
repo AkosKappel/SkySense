@@ -278,8 +278,10 @@
 				<dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
 					{#each readings as { Icon, label, value } (label)}
 						<div class="glass px-4 py-3">
-							<dt class="flex items-center gap-1.5 text-sm text-ink-muted">
-								<Icon size={16} aria-hidden="true" />
+							<dt
+								class="flex items-center gap-1.5 text-sm wrap-anywhere hyphens-auto text-ink-muted"
+							>
+								<Icon size={16} class="shrink-0" aria-hidden="true" />
 								{label}
 							</dt>
 							<dd class="mt-1 text-2xl font-bold tabular-nums">{value}</dd>
