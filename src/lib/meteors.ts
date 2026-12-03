@@ -1,6 +1,7 @@
 // The major meteor showers (H-07): the evening that starts each peak night and the rate under a
 // dark sky (the IMO's zenithal hourly rate). Peaks move by about a day between years; the table
 // keeps the usual night, which is close enough for "tonight" or "tomorrow night".
+import { addDays } from '#lib/time.js';
 
 export const showers = [
 	{ id: 'quadrantids', night: '01-03', rate: 110 },
@@ -17,10 +18,10 @@ export type Shower = (typeof showers)[number];
 
 /** A shower that peaks tonight (`days` 0) or tomorrow night (1), for the place's date "2026-12-13". */
 export function meteorPeak(today: string): { shower: Shower; days: 0 | 1 } | null {
-	const tomorrow = new Date(Date.parse(`${today}T00:00Z`) + 86_400_000).toISOString();
+	const tomorrow = addDays(today, 1);
 	for (const shower of showers) {
 		if (today.slice(5) === shower.night) return { shower, days: 0 };
-		if (tomorrow.slice(5, 10) === shower.night) return { shower, days: 1 };
+		if (tomorrow.slice(5) === shower.night) return { shower, days: 1 };
 	}
 	return null;
 }
@@ -35,7 +36,7 @@ export const CLOUDY_NIGHT = 75;
 export function nightOf(time: string): string {
 	const date = time.slice(0, 10);
 	if (Number(time.slice(11, 13)) >= 6) return date;
-	return new Date(Date.parse(`${date}T00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+	return addDays(date, -1);
 }
 
 /**
@@ -46,7 +47,7 @@ export function nightClouds(
 	hours: { time: string; clouds?: number }[],
 	date: string
 ): number | null {
-	const next = new Date(Date.parse(`${date}T00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+	const next = addDays(date, 1);
 	const from = `${date}T22:00`;
 	const to = `${next}T03:00`;
 	const clouds = hours

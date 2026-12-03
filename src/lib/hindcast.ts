@@ -2,6 +2,7 @@
 // on afterwards, for the days before today. "What happened" is the latest model run's first hours,
 // not a weather station, which is the nearest thing Open-Meteo has for yesterday (ERA5 lags 5 days).
 import { RAIN_DAY_MM } from '#lib/year.js';
+import { addDays } from '#lib/time.js';
 
 export type HindcastDay = {
 	date: string;
@@ -25,9 +26,6 @@ export type ForecastCheck = {
 	rate: { hits: number; days: number } | null;
 };
 
-const dayBefore = (date: string) =>
-	new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
-
 const isRainDay = (mm: number) => mm >= RAIN_DAY_MM;
 
 function rainCheck(day: HindcastDay): ForecastCheck['rain'] {
@@ -39,7 +37,7 @@ function rainCheck(day: HindcastDay): ForecastCheck['rain'] {
 
 /** Yesterday's forecast and the hit rate over the days before `today`, or null without yesterday. */
 export function checkForecast(days: HindcastDay[], today: string): ForecastCheck | null {
-	const yesterday = dayBefore(today);
+	const yesterday = addDays(today, -1);
 	const last = days.find((d) => d.date === yesterday);
 	if (!last) return null;
 	const past = days.filter((d) => d.date <= yesterday);

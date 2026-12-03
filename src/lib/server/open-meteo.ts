@@ -1,5 +1,6 @@
 import { SKYSENSE_FIXTURES } from '$app/env/private';
 import { z } from 'zod';
+import { addDays } from '#lib/time.js';
 import {
 	conditionOf,
 	roundCoordinates,
@@ -431,11 +432,6 @@ const daysApart = (a: string, b: string) => {
 const deciles = (values: number[]) => {
 	const sorted = values.toSorted((a, b) => a - b);
 	return Array.from({ length: 11 }, (_, i) => tenth(quantile(sorted, i / 10)));
-};
-const addDays = (date: string, n: number) => {
-	const d = new Date(`${date}T00:00:00Z`);
-	d.setUTCDate(d.getUTCDate() + n);
-	return d.toISOString().slice(0, 10);
 };
 
 /**

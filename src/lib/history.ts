@@ -1,5 +1,6 @@
 // Any past day, week, month or year at a place against its 1991 to 2020 normal (H-09).
 import { RAIN_DAY_MM, type DailyHistory } from '#lib/year.js';
+import { addDays } from '#lib/time.js';
 
 export const scales = ['day', 'week', 'month', 'year'] as const;
 export type Scale = (typeof scales)[number];
@@ -11,12 +12,6 @@ export const ERA5_LAG_DAYS = 6;
 
 /** The 1991 to 2020 average for a calendar day ("11-22"): mean high and low, mean daily rain. */
 export type DayNormal = { day: string; max: number; min: number; rain: number };
-
-export const addDays = (date: string, n: number) => {
-	const d = new Date(`${date}T00:00:00Z`);
-	d.setUTCDate(d.getUTCDate() + n);
-	return d.toISOString().slice(0, 10);
-};
 
 /** The first and last day of the period of `scale` that holds `at`; weeks run Monday to Sunday. */
 export function periodOf(scale: Scale, at: string): { from: string; to: string } {

@@ -1,5 +1,6 @@
 // Public holidays in the place's country (F-26): one line above the summary when today or
 // tomorrow is one. Names come from Nager.Date in English and in the country's own language.
+import { addDays } from '#lib/time.js';
 
 export type Holiday = { date: string; localName: string; name: string };
 
@@ -50,9 +51,7 @@ export function holidayName(holiday: Holiday, languages: string[], locale: strin
 
 /** Holidays from `from` for `days` days, in date order; two on one day keep both. */
 export function holidaysWithin(holidays: Holiday[], from: string, days: number): Holiday[] {
-	const end = new Date(`${from}T00:00:00Z`);
-	end.setUTCDate(end.getUTCDate() + days);
-	const until = end.toISOString().slice(0, 10);
+	const until = addDays(from, days);
 	return holidays
 		.filter((h) => h.date >= from && h.date < until)
 		.sort((a, b) => a.date.localeCompare(b.date));
@@ -70,9 +69,7 @@ export function holidayLine(
 	locale: string
 ): HolidayLine | null {
 	if (!holidays) return null;
-	const next = new Date(`${today}T00:00:00Z`);
-	next.setUTCDate(next.getUTCDate() + 1);
-	const tomorrow = next.toISOString().slice(0, 10);
+	const tomorrow = addDays(today, 1);
 	const found =
 		holidays.days.find((h) => h.date === today) ?? holidays.days.find((h) => h.date === tomorrow);
 	if (!found) return null;

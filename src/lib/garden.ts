@@ -1,5 +1,6 @@
 // Does the garden need anything? (X-16): water when the last week's rain fell short of what the
 // ground lost to evaporation, and ground frost in the days ahead. Only says something worth acting on.
+import { addDays } from '#lib/time.js';
 
 /** One day: rain and reference evaporation (FAO ET₀) in mm, and the lowest soil surface temperature. */
 export type GardenDay = { date: string; rain: number; et0: number; groundMin: number };
@@ -19,9 +20,6 @@ export type Garden = {
 	frost: string[];
 };
 
-const nextDay = (date: string) =>
-	new Date(Date.parse(`${date}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-
 /** The advice for `today`, or null when there is nothing to do. */
 export function gardenAdvice(days: GardenDay[], today: string): Garden | null {
 	const past = days.filter((d) => d.date < today);
@@ -31,7 +29,7 @@ export function gardenAdvice(days: GardenDay[], today: string): Garden | null {
 	const balance = past.reduce((sum, d) => sum + d.rain - d.et0, 0);
 	const short = -balance >= WATER_SHORT ? Math.round(-balance) : null;
 	const soon = ahead
-		.filter((d) => d.date === today || d.date === nextDay(today))
+		.filter((d) => d.date === today || d.date === addDays(today, 1))
 		.reduce((sum, d) => sum + d.rain, 0);
 	// Frost is news after mild days; once the whole past week froze, the garden is in winter already.
 	const wintry = past.every((d) => d.groundMin <= 0);

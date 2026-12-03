@@ -1,6 +1,7 @@
 // The commute check (X-19): the reader's two weekday times, and whether rain is likely at each.
 // The times live in a cookie, like the units, so the server knows to make room for the line.
 import { RAIN_LIKELY, type Hour } from '#lib/weather.js';
+import { addDays } from '#lib/time.js';
 
 export const COMMUTE_COOKIE = 'skysense_commute';
 
@@ -23,11 +24,6 @@ export function writeCommute(leave: unknown, back: unknown): string {
 export type Trip = { at: string; wet: boolean };
 export type CommuteCheck = { day: 'today' | 'tomorrow'; trips: Trip[] };
 
-const addDay = (date: string) => {
-	const next = new Date(`${date}T00:00:00Z`);
-	next.setUTCDate(next.getUTCDate() + 1);
-	return next.toISOString().slice(0, 10);
-};
 const weekday = (date: string) => {
 	const day = new Date(`${date}T00:00:00Z`).getUTCDay();
 	return day >= 1 && day <= 5;
@@ -58,7 +54,7 @@ export function commuteCheck(
 		const trips = tripsOn(today, now);
 		if (trips.length) return { day: 'today', trips };
 	}
-	const tomorrow = addDay(today);
+	const tomorrow = addDays(today, 1);
 	if (!weekday(tomorrow)) return null;
 	const trips = tripsOn(tomorrow);
 	return trips.length ? { day: 'tomorrow', trips } : null;

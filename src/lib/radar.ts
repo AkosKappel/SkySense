@@ -3,6 +3,7 @@
 // layers (M-05).
 
 import { compass } from '#lib/format.js';
+import { addDays } from '#lib/time.js';
 
 /** RainViewer serves radar tiles up to this zoom; beyond it the map stretches these. */
 export const RADAR_MAX_ZOOM = 7;
@@ -161,9 +162,7 @@ export function startZoom(lat: number): number {
 export function satelliteDate(placeNow: string): string {
 	const date = placeNow.slice(0, 10);
 	if (Number(placeNow.slice(11, 13)) >= 17) return date;
-	const day = new Date(`${date}T00:00:00Z`);
-	day.setUTCDate(day.getUTCDate() - 1);
-	return day.toISOString().slice(0, 10);
+	return addDays(date, -1);
 }
 
 /** NASA GIBS true-colour tiles from NOAA-20's VIIRS for a day; level 9 is their finest. */

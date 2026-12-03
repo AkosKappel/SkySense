@@ -1,6 +1,7 @@
 // How the weather at a place has changed since 1961 (H-10), from ERA5's daily record reduced to
 // years and months on the server.
-import { addDays, type DayNormal } from '#lib/history.js';
+import type { DayNormal } from '#lib/history.js';
+import { addDays } from '#lib/time.js';
 import { RAIN_DAY_MM } from '#lib/year.js';
 
 export const RECORD_FROM = 1961;

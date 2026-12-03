@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { darkness, daylightTrend } from './daylight.js';
 import {
+	addDays,
 	formatHour,
 	formatMonth,
 	formatPastDate,
@@ -133,5 +134,17 @@ describe('localToUtc', () => {
 		expect(iso('2026-11-10T16:00', 'Asia/Singapore')).toBe('2026-11-10T08:00:00.000Z');
 		expect(iso('2026-11-10T16:00', 'America/New_York')).toBe('2026-11-10T21:00:00.000Z');
 		expect(iso('2026-11-10T16:00', 'Asia/Kolkata')).toBe('2026-11-10T10:30:00.000Z');
+	});
+});
+
+describe('addDays', () => {
+	it.each([
+		['2026-12-31', 1, '2027-01-01'],
+		['2024-03-01', -1, '2024-02-29'],
+		['2026-03-29', 1, '2026-03-30'],
+		['2026-01-10', -10, '2025-12-31'],
+		['2026-05-05', 0, '2026-05-05']
+	])('%s plus %i days is %s', (date, n, expected) => {
+		expect(addDays(date, n)).toBe(expected);
 	});
 });

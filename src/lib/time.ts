@@ -1,6 +1,13 @@
 // Forecast times are the place's local wall-clock time without an offset. Reading them as UTC and
 // formatting in UTC shows exactly that wall-clock time, whatever the reader's own time zone is.
 
+/** The date `n` days after a "YYYY-MM-DD" date (before it when negative). */
+export function addDays(date: string, n: number): string {
+	const d = new Date(`${date}T00:00:00Z`);
+	d.setUTCDate(d.getUTCDate() + n);
+	return d.toISOString().slice(0, 10);
+}
+
 /** English dates follow the reader's clock: US style with the 12-hour clock, British otherwise. */
 export function intlLocale(locale: string, clock: '24' | '12'): string {
 	if (locale !== 'en') return locale;
