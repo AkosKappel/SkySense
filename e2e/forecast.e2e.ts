@@ -987,6 +987,8 @@ test('the week page says which day is best and shows every day by the hour', asy
 });
 
 test('arranges the tiles and keeps the layout', async ({ page }, testInfo) => {
+	// Without the slide after each move: scrolling to a tile still on its way leaves it off-centre.
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto('/p/48.15,17.11/Bratislava');
 	const order = () =>
 		page
