@@ -66,7 +66,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { MAX_PLACES, pageName, rememberLastPlace, savedPlaces } from '#lib/places.svelte.js';
-	import { precipitation, skies, skyKind } from '#lib/sky.js';
+	import { falling, skies, skyKind, skyPaint } from '#lib/sky.js';
 	import { summarize } from '#lib/summary.js';
 	import { whatToWear } from '#lib/wear.js';
 	import { beaufort } from '#lib/units.js';
@@ -164,8 +164,18 @@
 				? forecast.hours[scrubbed]
 				: now
 	);
-	const sky = $derived(
-		skyKind(skyAt, forecast.days.find((d) => skyAt.time.startsWith(d.date)) ?? today)
+	const skyDay = $derived(forecast.days.find((d) => skyAt.time.startsWith(d.date)) ?? today);
+	const sky = $derived(skyKind(skyAt, skyDay));
+	// The hour's rain sets how hard it falls; the hours carry no wind direction, so the current
+	// one stands in for it.
+	const skyHour = $derived(forecast.hours.find((h) => h.time === `${skyAt.time.slice(0, 13)}:00`));
+	const fall = $derived(
+		falling(
+			skyAt.condition,
+			skyHour?.rain ?? 0,
+			skyHour?.wind ?? forecast.current.wind,
+			forecast.current.windDirection
+		)
 	);
 
 	const air = $derived(airSummary(forecast.hours.slice(0, 24)));
@@ -565,7 +575,12 @@
 	<SiteFooter />
 </main>
 
-<SkyLayer kind={sky} falling={precipitation(skyAt.condition)} />
+<SkyLayer
+	kind={sky}
+	paint={skyPaint(skyAt, skyDay)}
+	falling={fall}
+	haze={skyAt.condition === 'fog'}
+/>
 {#if sheetUsed}
 	{#await import('#lib/components/PlaceSheet.svelte') then { default: PlaceSheet }}
 		<PlaceSheet current={data.coordinates} />

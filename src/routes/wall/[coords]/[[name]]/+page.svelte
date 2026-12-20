@@ -29,7 +29,7 @@
 	import { formatter, uvLevel } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
-	import { precipitation, skyKind } from '#lib/sky.js';
+	import { falling, skyKind, skyPaint } from '#lib/sky.js';
 	import { summarize } from '#lib/summary.js';
 	import { tomorrowOutlook } from '#lib/tomorrow.js';
 	import {
@@ -70,6 +70,8 @@
 	);
 	const today = $derived(forecast.days.find((d) => local.startsWith(d.date)) ?? forecast.days[0]);
 	const sky = $derived(skyKind(now, today));
+	// The sky follows the clock, so dawn and dusk come on over the wall gradually.
+	const paint = $derived(skyPaint({ ...now, time: local }, today));
 	const rain = $derived(nextRain(hours, 24));
 	const everySecond = $derived(hours.slice(0, 13).filter((_, i) => i % 2 === 0));
 	// From the place's sunset to its sunrise; in polar night or midnight sun, the hour's own flag.
@@ -329,4 +331,9 @@
 	></div>
 {/if}
 
-<SkyLayer kind={sky} falling={precipitation(now.condition)} />
+<SkyLayer
+	kind={sky}
+	{paint}
+	falling={falling(now.condition, hours[0]?.rain ?? 0, now.wind, forecast.current.windDirection)}
+	haze={now.condition === 'fog'}
+/>

@@ -422,3 +422,25 @@ div.leaflet-container .radar-frame {
 		rotate: 0deg;
 	}
 }
+
+/* A new sky fades in over the last one (SkyLayer), and fog's haze drifts slowly along the ground.
+   The layer underneath never fades, so nothing shows through mid-fade. */
+@media (prefers-reduced-motion: no-preference) {
+	.sky-layer:not(:first-child) {
+		transition: opacity 1.2s ease-in-out;
+		@starting-style {
+			opacity: 0;
+		}
+	}
+	.sky-haze {
+		animation: haze-drift 40s ease-in-out infinite alternate;
+	}
+}
+@keyframes haze-drift {
+	from {
+		translate: -8% 0;
+	}
+	to {
+		translate: 8% 0;
+	}
+}
