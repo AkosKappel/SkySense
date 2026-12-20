@@ -78,6 +78,16 @@ body {
 	font-family: var(--font-sans);
 }
 
+/* Scrollbars tinted like the glass, on a clear track, so they sit on the sky instead of a grey
+   gutter. `scrollbar-color` inherits, so the panels and strips inside take it too, and they get
+   the thin bar; the page keeps the full width, easier to grab. Forced colours reset both. */
+:root {
+	scrollbar-color: color-mix(in srgb, var(--color-veil) 35%, transparent) transparent;
+}
+body * {
+	scrollbar-width: thin;
+}
+
 /* The sky stays put while the tiles scroll. A fixed layer instead of `background-attachment: fixed`,
    which iOS Safari ignores. */
 body::before {
