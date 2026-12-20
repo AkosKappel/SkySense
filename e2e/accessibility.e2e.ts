@@ -18,6 +18,8 @@ const pages = [
 	'/p/48.15,17.11/Bratislava?week',
 	'/map/48.15,17.11/Bratislava',
 	'/p/1.29,103.85/Singapore',
+	// The recorded wind warning covers Malacky, so its notice goes through every check too.
+	'/p/48.43,17.02/Malacky',
 	'/compare?a=48.15,17.11&an=Bratislava&b=40.42,-3.7&bn=Madrid',
 	'/embed/48.15,17.11/Bratislava',
 	'/wall/48.15,17.11/Bratislava',
@@ -41,8 +43,26 @@ for (const path of pages) {
 	});
 }
 
+// Long warning titles in German, Slovak and Hungarian, with the service's words open.
+for (const locale of ['de-DE', 'sk-SK', 'hu-HU']) {
+	test(`the warning notice reflows at 320 px in ${locale}`, async ({ browser }) => {
+		const context = await browser.newContext({ locale, viewport: { width: 320, height: 720 } });
+		const page = await context.newPage();
+		await blankMapTiles(page);
+		await page.goto('/p/48.43,17.02/Malacky');
+		// The notice is the only section whose cards each hold a details element.
+		await page.locator('section[aria-label]:has(> div > details) summary').first().click();
+		await expectAccessible(page);
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+		);
+		expect(overflow).toBeLessThanOrEqual(0);
+		await context.close();
+	});
+}
+
 // The light theme (U-05) has its own colours, so its main pages go through axe too.
-for (const path of pages.slice(0, 15)) {
+for (const path of pages.slice(0, 16)) {
 	test(`${path} passes axe in the light theme`, async ({ context, page }) => {
 		await context.addCookies([
 			{ name: 'skysense_theme', value: 'light', url: 'http://localhost:4173' }
