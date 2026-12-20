@@ -682,6 +682,7 @@
 	"wall_size_m": "Mittel",
 	"wall_size_l": "Groß",
 	"wall_customize_note": "In der Adresse dieser Seite gespeichert: Setz ein Lesezeichen oder leg sie auf diesem Gerät auf den Startbildschirm.",
+	"wall_preview_note": "Der Bildschirm dahinter zeigt deine Änderungen sofort. Speichern behält sie, Abbrechen stellt den Bildschirm wieder her.",
 	"wall_rain_from": "Regen wahrscheinlich ab {time}.",
 	"wall_dry_from": "Trocken ab etwa {time}.",
 	"wall_block_rain": "Regen beginnt oder hört auf",

@@ -610,6 +610,7 @@
 	"wall_size_m": "Közepes",
 	"wall_size_l": "Nagy",
 	"wall_customize_note": "Az oldal címében mentve: tedd könyvjelzőbe, vagy add a kezdőképernyőhöz ezen az eszközön.",
+	"wall_preview_note": "A mögötte lévő képernyő azonnal mutatja a változtatásaidat. A Mentés megtartja őket, a Mégse visszaállítja a képernyőt.",
 	"wall_rain_from": "Eső valószínű {time}-tól.",
 	"wall_dry_from": "Száraz kb. {time}-tól.",
 	"wall_block_rain": "Eső kezdődik vagy eláll",

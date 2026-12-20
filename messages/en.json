@@ -682,6 +682,7 @@
 	"wall_size_m": "Medium",
 	"wall_size_l": "Large",
 	"wall_customize_note": "Saved in this page's address: bookmark it, or add it to the home screen, on this device.",
+	"wall_preview_note": "The screen behind shows your changes as you make them. Save keeps them; Cancel puts the screen back.",
 	"wall_rain_from": "Rain likely from {time}.",
 	"wall_dry_from": "Dry from about {time}.",
 	"wall_block_rain": "Rain starting or stopping",

@@ -693,6 +693,7 @@
 	"wall_size_m": "Stredný",
 	"wall_size_l": "Veľký",
 	"wall_customize_note": "Uložené v adrese tejto stránky: pridaj si ju na tomto zariadení do záložiek alebo na plochu.",
+	"wall_preview_note": "Obrazovka za panelom ukazuje tvoje zmeny hneď. Uložiť ich ponechá, Zrušiť vráti obrazovku späť.",
 	"wall_rain_from": "Dážď pravdepodobne od {time}.",
 	"wall_dry_from": "Sucho asi od {time}.",
 	"wall_block_rain": "Dážď začína alebo prestáva",

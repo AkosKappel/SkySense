@@ -44,7 +44,7 @@
 	}}
 	onclick={(event) => event.target === dialog && dismiss()}
 	aria-labelledby="place-sheet-title"
-	class="mx-0 mt-auto mb-0 max-h-[85dvh] w-full max-w-none rounded-t-tile bg-surface text-ink shadow-2xl outline-1 outline-veil/15 backdrop:bg-black/50 md:mx-auto md:mb-auto md:max-w-lg md:rounded-tile"
+	class="mx-0 mt-auto mb-0 max-h-[85dvh] w-full max-w-none rounded-t-tile bg-surface text-ink shadow-2xl outline-1 outline-veil/15 backdrop:bg-black/50 md:mx-auto md:mb-auto md:max-w-xl md:rounded-tile"
 >
 	{#if open}
 		<div class="p-6">

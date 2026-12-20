@@ -42,7 +42,8 @@
 		placeNow,
 		upcoming,
 		wallLayout,
-		type WallBlock
+		type WallBlock,
+		type WallLayout
 	} from '#lib/wall.js';
 	import { formatCoordinates, nextRain, type Forecast } from '#lib/weather.js';
 	import type { PageProps } from './$types';
@@ -83,8 +84,22 @@
 	);
 	const shift = $derived(burnInShift(Number(local.slice(11, 13))));
 
-	// What this screen shows (F-31), from its address; the big column only when both have blocks.
-	const layout = $derived(wallLayout(page.url.searchParams));
+	// What this screen shows (F-31), from its address, or the unsaved choice while it is being
+	// customized; the big column only when both have blocks.
+	let preview = $state<WallLayout | null>(null);
+	const saved = $derived(wallLayout(page.url.searchParams));
+	const layout = $derived(preview ?? saved);
+	let innerWidth = $state(0);
+	let innerHeight = $state(0);
+	// While the panel is open the wall shrinks into the space beside it (landscape) or above it
+	// (portrait), laid out as at full size so the preview is true. 480 px is the panel's 30rem.
+	const shrink = $derived(
+		preview === null
+			? 1
+			: innerWidth > innerHeight
+				? 1 - Math.min(480, innerWidth / 2) / innerWidth
+				: 0.4
+	);
 	// "Clock only" at night (F-32) keeps the clock and date and lets the rest rest until sunrise.
 	const blocks = $derived<WallBlock[]>(
 		night && layout.night === 'clock' ? ['clock', 'date'] : layout.blocks
@@ -186,6 +201,8 @@
 	});
 </script>
 
+<svelte:window bind:innerWidth bind:innerHeight />
+
 <svelte:head>
 	<title>{m.weather_in({ place: name })} · SkySense</title>
 	<meta name="robots" content="noindex" />
@@ -193,12 +210,13 @@
 
 <main
 	class={[
-		'mx-auto grid w-full max-w-3xl content-center gap-8 p-6 md:p-10',
+		'mx-auto grid w-full max-w-3xl origin-top-left content-center gap-8 p-6 transition-[scale] duration-300 motion-reduce:transition-none md:p-10 portrait:origin-top',
 		hero &&
 			side &&
 			'landscape:lg:max-w-7xl landscape:lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] landscape:lg:items-center landscape:lg:gap-16'
 	]}
 	style:zoom
+	style:scale={shrink === 1 ? undefined : shrink}
 	style:min-height="calc(100dvh / {zoom})"
 >
 	<!-- The shift stays inside the page padding, so it never makes the page scroll. -->
@@ -335,7 +353,7 @@
 	{/if}
 </main>
 
-<WallCustomize {layout} />
+<WallCustomize layout={saved} bind:preview />
 
 <!-- Dims the whole screen at night; the text keeps its contrast against the darkened sky.
      "Nearly black" (F-32) is for a bedroom: the clock still shows, faintly. -->

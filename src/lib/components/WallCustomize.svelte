@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ChevronDown, SlidersHorizontal, X } from '@lucide/svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
@@ -9,20 +10,39 @@
 		otherValue,
 		wallBlocks,
 		wallPresets,
-		wallQuery,
+		wallLayout,
 		wallSizes,
 		type WallBlock,
 		type WallLayout
 	} from '#lib/wall.js';
 
 	// The wall's settings (F-31): a plain GET form, so the choice lands in the address, where a
-	// bookmark keeps it. The button shows for a few seconds after a touch or a mouse move, like a
-	// video player's controls, and stays while it has the keyboard focus.
-	let { layout }: { layout: WallLayout } = $props();
+	// bookmark keeps it. Until then the wall shows the form's choice as `preview`, so each box
+	// can be seen doing its part; closing without saving drops it. The button shows for a few
+	// seconds after a touch or a mouse move, like a video player's controls, and stays while it
+	// has the keyboard focus.
+	let { layout, preview = $bindable(null) }: { layout: WallLayout; preview?: WallLayout | null } =
+		$props();
 
 	const SHOW_FOR_MS = 5000;
 	let dialog = $state<HTMLDialogElement>();
+	let form = $state<HTMLFormElement>();
 	let awake = $state(false);
+	// Set while a save navigates, so closing the panel does not flash the old layout first.
+	let saving = false;
+	const shown = $derived(preview ?? layout);
+
+	afterNavigate(() => (preview = null));
+
+	function update(event: Event) {
+		const data = new FormData(form);
+		// A wall with nothing on it would fall back to the standard blocks, so the last box stays.
+		if (!data.has('show')) {
+			(event.target as HTMLInputElement).checked = true;
+			return;
+		}
+		preview = wallLayout(new URLSearchParams([...data] as [string, string][]));
+	}
 
 	$effect(() => {
 		let timer: ReturnType<typeof setTimeout>;
@@ -89,18 +109,27 @@
 	]}
 	aria-label={m.wall_customize()}
 	title={m.wall_customize()}
-	onclick={() => dialog?.showModal()}
+	onclick={() => {
+		saving = false;
+		preview = layout;
+		dialog?.showModal();
+	}}
 >
 	<SlidersHorizontal size={20} aria-hidden="true" />
 </button>
 
+<!-- A side panel in landscape and a bottom sheet in portrait, so the wall stays in view and
+     previews each change; only Save writes the choice into the address. -->
 <dialog
 	bind:this={dialog}
 	aria-labelledby="wall-customize"
-	class="m-auto max-h-[90dvh] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-tile bg-surface p-6 text-ink backdrop:bg-black/50"
+	class="mx-0 mt-auto mb-0 max-h-[60dvh] w-full max-w-none flex-col rounded-t-tile bg-surface text-ink shadow-2xl outline-1 outline-veil/15 backdrop:bg-black/20 open:flex landscape:mt-0 landscape:mr-0 landscape:ml-auto landscape:h-dvh landscape:max-h-none landscape:w-[min(30rem,50vw)] landscape:rounded-none landscape:rounded-l-tile"
 	closedby="any"
+	onclose={() => {
+		if (!saving) preview = null;
+	}}
 >
-	<div class="flex items-center justify-between gap-4">
+	<div class="flex items-center justify-between gap-4 px-6 pt-5 pb-3">
 		<h2 id="wall-customize" class="text-xl font-bold">{m.wall_customize()}</h2>
 		<button
 			type="button"
@@ -113,119 +142,143 @@
 		</button>
 	</div>
 
-	<p class="mt-4 text-sm font-semibold">{m.wall_presets()}</p>
-	<ul class="mt-2 flex flex-wrap gap-2">
-		{#each presets as [id, label] (id)}
-			<li>
-				<a
-					href="{resolve('/wall/[coords]/[[name]]', {
-						coords: page.params.coords ?? '',
-						name: encodeURIComponent(page.params.name ?? '')
-					})}{wallQuery({ ...layout, blocks: [...wallPresets[id]] })}"
-					data-sveltekit-replacestate
-					class="flex min-h-11 items-center rounded-full bg-veil/10 px-4 font-semibold outline-1 outline-veil/20 hover:bg-veil/20"
-					onclick={() => dialog?.close()}
-				>
-					{label()}
-				</a>
-			</li>
-		{/each}
-	</ul>
+	<form
+		bind:this={form}
+		method="GET"
+		action={wall}
+		data-sveltekit-replacestate
+		class="flex min-h-0 flex-1 flex-col"
+		oninput={update}
+		onsubmit={() => {
+			saving = true;
+			dialog?.close();
+		}}
+	>
+		<div class="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 pb-6">
+			<p class="text-sm text-ink-muted">{m.wall_preview_note()}</p>
 
-	<form method="GET" action={wall} data-sveltekit-replacestate class="mt-6 space-y-6">
-		<fieldset>
-			<legend class="text-sm font-semibold">{m.wall_blocks()}</legend>
-			<div class="mt-2 grid gap-1 sm:grid-cols-2">
-				{#each wallBlocks as block (block)}
-					<label class="flex min-h-11 cursor-pointer items-center gap-3">
-						<input
-							type="checkbox"
-							name="show"
-							value={block}
-							checked={layout.blocks.includes(block)}
-							class="size-5 accent-current"
-						/>
-						{blockNames[block]()}
-					</label>
-				{/each}
-			</div>
-		</fieldset>
-
-		<fieldset>
-			<legend class="text-sm font-semibold">{m.wall_size()}</legend>
-			<div class="mt-2 flex flex-wrap gap-2">
-				{#each wallSizes as size (size)}
-					<label
-						class="flex min-h-11 cursor-pointer items-center rounded-full bg-veil/10 px-4 font-semibold outline-1 outline-veil/20 has-checked:bg-veil has-checked:text-on-veil has-focus-visible:outline-2 has-focus-visible:outline-veil"
-					>
-						<input
-							type="radio"
-							name="size"
-							value={size}
-							checked={layout.size === size}
-							class="sr-only"
-						/>
-						{sizeNames[size]()}
-					</label>
-				{/each}
-			</div>
-		</fieldset>
-
-		<fieldset>
-			<legend class="text-sm font-semibold">{m.wall_night()}</legend>
-			<div class="mt-2 flex flex-wrap gap-2">
-				{#each nightModes as mode (mode)}
-					<label
-						class="flex min-h-11 cursor-pointer items-center rounded-full bg-veil/10 px-4 font-semibold outline-1 outline-veil/20 has-checked:bg-veil has-checked:text-on-veil has-focus-visible:outline-2 has-focus-visible:outline-veil"
-					>
-						<input
-							type="radio"
-							name="night"
-							value={mode}
-							checked={layout.night === mode}
-							class="sr-only"
-						/>
-						{nightNames[mode]()}
-					</label>
-				{/each}
-			</div>
-		</fieldset>
-
-		<div>
-			<label for="wall-also" class="text-sm font-semibold">{m.wall_also()}</label>
-			<div class="relative mt-2">
-				<select
-					id="wall-also"
-					name="also"
-					aria-describedby="wall-also-note"
-					class="h-12 w-full cursor-pointer appearance-none rounded-2xl bg-veil/10 pr-12 pl-4 text-ink outline-1 outline-veil/20"
-				>
-					<option value="">{m.wall_also_none()}</option>
-					{#each others as other (other.value)}
-						<option
-							value={other.value}
-							selected={layout.also !== null && otherValue(layout.also) === other.value}
-						>
-							{other.name}
-						</option>
+			<div>
+				<p class="text-sm font-semibold">{m.wall_presets()}</p>
+				<ul class="mt-2 flex flex-wrap gap-2">
+					{#each presets as [id, label] (id)}
+						<li>
+							<button
+								type="button"
+								class="flex min-h-11 cursor-pointer items-center rounded-full bg-veil/10 px-4 font-semibold outline-1 outline-veil/20 hover:bg-veil/20"
+								onclick={() => (preview = { ...shown, blocks: [...wallPresets[id]] })}
+							>
+								{label()}
+							</button>
+						</li>
 					{/each}
-				</select>
-				<ChevronDown
-					size={18}
-					class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-ink-muted"
-					aria-hidden="true"
-				/>
+				</ul>
 			</div>
-			<p id="wall-also-note" class="mt-2 text-sm text-ink-muted">{m.wall_also_note()}</p>
+
+			<fieldset>
+				<legend class="text-sm font-semibold">{m.wall_blocks()}</legend>
+				<div class="mt-2 grid gap-2 sm:grid-cols-2">
+					{#each wallBlocks as block (block)}
+						<label
+							class="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl bg-veil/5 px-3 py-2 outline-1 outline-veil/15 has-checked:bg-veil/15 has-checked:outline-veil/40 has-focus-visible:outline-2 has-focus-visible:outline-veil"
+						>
+							<input
+								type="checkbox"
+								name="show"
+								value={block}
+								checked={shown.blocks.includes(block)}
+								class="size-5 shrink-0 accent-current"
+							/>
+							{blockNames[block]()}
+						</label>
+					{/each}
+				</div>
+			</fieldset>
+
+			<fieldset>
+				<legend class="text-sm font-semibold">{m.wall_size()}</legend>
+				<div class="mt-2 flex flex-wrap gap-2">
+					{#each wallSizes as size (size)}
+						<label
+							class="flex min-h-11 cursor-pointer items-center rounded-full bg-veil/10 px-4 font-semibold outline-1 outline-veil/20 has-checked:bg-veil has-checked:text-on-veil has-focus-visible:outline-2 has-focus-visible:outline-veil"
+						>
+							<input
+								type="radio"
+								name="size"
+								value={size}
+								checked={shown.size === size}
+								class="sr-only"
+							/>
+							{sizeNames[size]()}
+						</label>
+					{/each}
+				</div>
+			</fieldset>
+
+			<fieldset>
+				<legend class="text-sm font-semibold">{m.wall_night()}</legend>
+				<div class="mt-2 flex flex-wrap gap-2">
+					{#each nightModes as mode (mode)}
+						<label
+							class="flex min-h-11 cursor-pointer items-center rounded-full bg-veil/10 px-4 font-semibold outline-1 outline-veil/20 has-checked:bg-veil has-checked:text-on-veil has-focus-visible:outline-2 has-focus-visible:outline-veil"
+						>
+							<input
+								type="radio"
+								name="night"
+								value={mode}
+								checked={shown.night === mode}
+								class="sr-only"
+							/>
+							{nightNames[mode]()}
+						</label>
+					{/each}
+				</div>
+			</fieldset>
+
+			<div>
+				<label for="wall-also" class="text-sm font-semibold">{m.wall_also()}</label>
+				<div class="relative mt-2">
+					<select
+						id="wall-also"
+						name="also"
+						aria-describedby="wall-also-note"
+						class="h-12 w-full cursor-pointer appearance-none rounded-2xl bg-veil/10 pr-12 pl-4 text-ink outline-1 outline-veil/20"
+					>
+						<option value="">{m.wall_also_none()}</option>
+						{#each others as other (other.value)}
+							<option
+								value={other.value}
+								selected={shown.also !== null && otherValue(shown.also) === other.value}
+							>
+								{other.name}
+							</option>
+						{/each}
+					</select>
+					<ChevronDown
+						size={18}
+						class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-ink-muted"
+						aria-hidden="true"
+					/>
+				</div>
+				<p id="wall-also-note" class="mt-2 text-sm text-ink-muted">{m.wall_also_note()}</p>
+			</div>
+
+			<p class="text-sm text-ink-muted">{m.wall_customize_note()}</p>
 		</div>
 
-		<p class="text-sm text-ink-muted">{m.wall_customize_note()}</p>
-		<button
-			type="submit"
-			class="h-12 w-full cursor-pointer rounded-full bg-veil font-bold text-on-veil transition hover:bg-veil/90"
-			onclick={() => dialog?.close()}
-		>
-			{m.save()}
-		</button>
+		<div class="flex gap-3 border-t border-veil/15 px-6 py-4">
+			<button
+				type="button"
+				class="h-12 flex-1 cursor-pointer rounded-full bg-veil/10 font-bold outline-1 outline-veil/20 transition hover:bg-veil/20"
+				onclick={() => dialog?.close()}
+			>
+				{m.cancel()}
+			</button>
+			<button
+				type="submit"
+				class="h-12 flex-1 cursor-pointer rounded-full bg-veil font-bold text-on-veil transition hover:bg-veil/90"
+			>
+				{m.save()}
+			</button>
+		</div>
 	</form>
 </dialog>

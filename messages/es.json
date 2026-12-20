@@ -682,6 +682,7 @@
 	"wall_size_m": "Mediano",
 	"wall_size_l": "Grande",
 	"wall_customize_note": "Se guarda en la dirección de esta página: guárdala en marcadores o en la pantalla de inicio de este dispositivo.",
+	"wall_preview_note": "La pantalla de detrás muestra tus cambios al momento. Guardar los conserva; Cancelar deja la pantalla como estaba.",
 	"wall_rain_from": "Lluvia probable desde las {time}.",
 	"wall_dry_from": "Seco desde las {time} más o menos.",
 	"wall_block_rain": "Lluvia que empieza o para",

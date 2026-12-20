@@ -28,7 +28,7 @@
 	}}
 	onclick={(event) => event.target === dialog && (open = false)}
 	aria-labelledby="shortcuts-title"
-	class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-tile bg-surface p-6 text-ink shadow-2xl outline-1 outline-veil/15 backdrop:bg-black/50"
+	class="m-auto w-[calc(100%-2rem)] max-w-md rounded-tile bg-surface p-6 text-ink shadow-2xl outline-1 outline-veil/15 backdrop:bg-black/50"
 >
 	<div class="flex items-center justify-between gap-4">
 		<h2 id="shortcuts-title" class="question">

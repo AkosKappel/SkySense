@@ -895,7 +895,17 @@ test('the wall display shows what its address asks for, set up from its panel', 
 	await expect(panel.getByRole('checkbox', { name: 'Date' })).not.toBeChecked();
 	await expectAccessible(page);
 
-	await panel.getByRole('link', { name: 'Forecast' }).click();
+	// A preset shows on the wall at once, and only Save keeps it; Cancel puts the wall back.
+	await panel.getByRole('button', { name: 'Forecast' }).click();
+	await expect(page.getByText('What about tomorrow?')).toBeVisible();
+	await expect(page).not.toHaveURL(/show=tomorrow/);
+	await panel.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page.getByText('What about tomorrow?')).toHaveCount(0);
+	await expect(page.getByText('10:20')).toBeVisible();
+
+	await page.getByRole('button', { name: 'Customize this screen' }).click();
+	await panel.getByRole('button', { name: 'Forecast' }).click();
+	await panel.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL(/show=tomorrow/);
 	await expect(page).toHaveURL(/size=l/);
 	await expect(page.getByText('What about tomorrow?')).toBeVisible();
