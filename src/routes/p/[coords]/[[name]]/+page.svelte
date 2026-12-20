@@ -60,6 +60,7 @@
 	import { activityLabel, conditionLabel } from '#lib/components/labels.js';
 	import type { ShareCard } from '#lib/share-card.js';
 	import { airSummary } from '#lib/air.js';
+	import { currentWarnings } from '#lib/warnings.js';
 	import { compass, formatter, STRONG_GUST_KMH, windLevel } from '#lib/format.js';
 	import { age, STALE_AFTER_MS } from '#lib/freshness.js';
 	import { isSearchShortcut } from '#lib/keys.js';
@@ -179,6 +180,7 @@
 	);
 
 	const air = $derived(airSummary(forecast.hours.slice(0, 24)));
+	const warnings = $derived(currentWarnings(forecast.warnings ?? [], now.time));
 
 	// "Share today as a picture" (X-04): what the page says, in one square.
 	function shareCard(): ShareCard {
@@ -487,6 +489,13 @@
 						</a>
 					</div>
 				</section>
+
+				<!-- Loaded only where a warning is, so most places do not pay for it on the first load. -->
+				{#if warnings.length}
+					{#await import('#lib/components/WarningNotice.svelte') then { default: WarningNotice }}
+						<WarningNotice {warnings} today={today.date} {f} />
+					{/await}
+				{/if}
 
 				<section class="glass p-6 md:p-8">
 					<NowTile

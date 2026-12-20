@@ -5,6 +5,7 @@ import type { PlaceHolidays } from '#lib/holidays.js';
 import type { Pressure } from '#lib/pressure.js';
 import type { NowcastStep } from '#lib/nowcast.js';
 import type { Sea } from '#lib/sea.js';
+import type { Warning } from '#lib/warnings.js';
 
 export type Condition =
 	'clear' | 'partly' | 'cloudy' | 'fog' | 'drizzle' | 'rain' | 'showers' | 'snow' | 'thunder';
@@ -150,6 +151,8 @@ export type Forecast = {
 	sea?: Sea;
 	/** Rain in quarter hours for the next two hours, where a model runs at that step (M-02). */
 	nowcast?: NowcastStep[];
+	/** Official warnings at the place now or within a day (X-01), from `/api/forecast` in Europe. */
+	warnings?: Warning[];
 };
 
 /** WMO weather interpretation codes, as Open-Meteo documents them. */

@@ -1,0 +1,227 @@
+{
+	"type": "FeatureCollection",
+	"features": [
+		{
+			"id": "8e76b4c6-df2e-4ed8-8d59-fc13f41a163c",
+			"links": [
+				{
+					"type": "application/xml",
+					"rel": "canonical",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/dfc41d1f-1aa7-4e00-920f-aed5a8ad3600.xml"
+				},
+				{
+					"type": "application/json",
+					"rel": "json",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/dfc41d1f-1aa7-4e00-920f-aed5a8ad3600.json"
+				},
+				{
+					"type": "application/xml",
+					"rel": "xml",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/dfc41d1f-1aa7-4e00-920f-aed5a8ad3600.xml"
+				},
+				{
+					"type": "application/geo+json",
+					"rel": "geometry",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/features/8e76b4c6-df2e-4ed8-8d59-fc13f41a163c.geojson"
+				}
+			],
+			"type": "Feature",
+			"properties": {
+				"supersededByAlertId": null,
+				"supersededAt": null,
+				"supersedeType": null,
+				"geometryDescription": "geometry is bbox only, link (member of the feature's links array) with type application/geo+json points to geojson describing the exact shape",
+				"geometryType": "bbox",
+				"OBJECTID": "8e76b4c6-df2e-4ed8-8d59-fc13f41a163c",
+				"alertId": "dfc41d1f-1aa7-4e00-920f-aed5a8ad3600",
+				"countryCode": "SK",
+				"featureType": "geocode",
+				"hubLanguage": "en-GB",
+				"indexArea": 0,
+				"indexFeature": 0,
+				"indexInfo": 1,
+				"hubTime": "2026-12-20T10:37:37Z"
+			},
+			"geometry": {
+				"coordinates": [
+					[
+						[16.847072835710364, 48.244587915687],
+						[16.847072835710364, 48.64818231596811],
+						[17.36454852468112, 48.64818231596811],
+						[17.36454852468112, 48.244587915687],
+						[16.847072835710364, 48.244587915687]
+					]
+				],
+				"type": "Polygon"
+			}
+		},
+		{
+			"id": "3eef7171-08c5-4f39-bcd8-8f74b9f9ac6d",
+			"links": [
+				{
+					"type": "application/xml",
+					"rel": "canonical",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/3ebf05d9-2b29-4074-b2fd-d3493513ba23.xml"
+				},
+				{
+					"type": "application/json",
+					"rel": "json",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/3ebf05d9-2b29-4074-b2fd-d3493513ba23.json"
+				},
+				{
+					"type": "application/xml",
+					"rel": "xml",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/3ebf05d9-2b29-4074-b2fd-d3493513ba23.xml"
+				},
+				{
+					"type": "application/geo+json",
+					"rel": "geometry",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/features/3eef7171-08c5-4f39-bcd8-8f74b9f9ac6d.geojson"
+				}
+			],
+			"type": "Feature",
+			"properties": {
+				"supersededByAlertId": null,
+				"supersededAt": null,
+				"supersedeType": null,
+				"geometryDescription": "geometry is bbox only, link (member of the feature's links array) with type application/geo+json points to geojson describing the exact shape",
+				"geometryType": "bbox",
+				"OBJECTID": "3eef7171-08c5-4f39-bcd8-8f74b9f9ac6d",
+				"alertId": "3ebf05d9-2b29-4074-b2fd-d3493513ba23",
+				"countryCode": "SK",
+				"featureType": "geocode",
+				"hubLanguage": "en-GB",
+				"indexArea": 0,
+				"indexFeature": 0,
+				"indexInfo": 1,
+				"hubTime": "2026-12-20T10:37:21Z"
+			},
+			"geometry": {
+				"coordinates": [
+					[
+						[16.985391443201614, 48.676108060068366],
+						[16.985391443201614, 48.8675574617308],
+						[17.382236825527464, 48.8675574617308],
+						[17.382236825527464, 48.676108060068366],
+						[16.985391443201614, 48.676108060068366]
+					]
+				],
+				"type": "Polygon"
+			}
+		},
+		{
+			"id": "3f0ae840-9ca3-4514-b34a-e17f53e0737d",
+			"links": [
+				{
+					"type": "application/xml",
+					"rel": "canonical",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/77e1ed41-fa38-47fa-bf6c-5bea98fc5385.xml"
+				},
+				{
+					"type": "application/json",
+					"rel": "json",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/77e1ed41-fa38-47fa-bf6c-5bea98fc5385.json"
+				},
+				{
+					"type": "application/xml",
+					"rel": "xml",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/77e1ed41-fa38-47fa-bf6c-5bea98fc5385.xml"
+				},
+				{
+					"type": "application/geo+json",
+					"rel": "geometry",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/features/3f0ae840-9ca3-4514-b34a-e17f53e0737d.geojson"
+				}
+			],
+			"type": "Feature",
+			"properties": {
+				"supersededByAlertId": null,
+				"supersededAt": null,
+				"supersedeType": null,
+				"geometryDescription": "geometry is bbox only, link (member of the feature's links array) with type application/geo+json points to geojson describing the exact shape",
+				"geometryType": "bbox",
+				"OBJECTID": "3f0ae840-9ca3-4514-b34a-e17f53e0737d",
+				"alertId": "77e1ed41-fa38-47fa-bf6c-5bea98fc5385",
+				"countryCode": "SK",
+				"featureType": "geocode",
+				"hubLanguage": "en-GB",
+				"indexArea": 0,
+				"indexFeature": 0,
+				"indexInfo": 1,
+				"hubTime": "2026-12-20T10:37:29Z"
+			},
+			"geometry": {
+				"coordinates": [
+					[
+						[17.3650896814733, 48.6293004187919],
+						[17.3650896814733, 48.836434300261345],
+						[17.708140909652137, 48.836434300261345],
+						[17.708140909652137, 48.6293004187919],
+						[17.3650896814733, 48.6293004187919]
+					]
+				],
+				"type": "Polygon"
+			}
+		},
+		{
+			"id": "3eef7171-08c5-4f39-bcd8-8f74b9f9ac6d",
+			"links": [
+				{
+					"type": "application/xml",
+					"rel": "canonical",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/59b36179-dd92-4838-9181-f556c7c73474.xml"
+				},
+				{
+					"type": "application/json",
+					"rel": "json",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/59b36179-dd92-4838-9181-f556c7c73474.json"
+				},
+				{
+					"type": "application/xml",
+					"rel": "xml",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/59b36179-dd92-4838-9181-f556c7c73474.xml"
+				},
+				{
+					"type": "application/geo+json",
+					"rel": "geometry",
+					"href": "https://meteo.fra1.digitaloceanspaces.com/api/archive/features/3eef7171-08c5-4f39-bcd8-8f74b9f9ac6d.geojson"
+				}
+			],
+			"type": "Feature",
+			"properties": {
+				"supersededByAlertId": "3ebf05d9-2b29-4074-b2fd-d3493513ba23",
+				"supersededAt": "2026-12-20T10:37:22Z",
+				"supersedeType": "update",
+				"geometryDescription": "geometry is bbox only, link (member of the feature's links array) with type application/geo+json points to geojson describing the exact shape",
+				"geometryType": "bbox",
+				"OBJECTID": "3eef7171-08c5-4f39-bcd8-8f74b9f9ac6d",
+				"alertId": "59b36179-dd92-4838-9181-f556c7c73474",
+				"countryCode": "SK",
+				"featureType": "geocode",
+				"hubLanguage": "en-GB",
+				"indexArea": 0,
+				"indexFeature": 0,
+				"indexInfo": 1,
+				"hubTime": "2026-12-20T05:44:05Z"
+			},
+			"geometry": {
+				"coordinates": [
+					[
+						[16.985391443201614, 48.676108060068366],
+						[16.985391443201614, 48.8675574617308],
+						[17.382236825527464, 48.8675574617308],
+						[17.382236825527464, 48.676108060068366],
+						[16.985391443201614, 48.676108060068366]
+					]
+				],
+				"type": "Polygon"
+			}
+		}
+	],
+	"metadata": {
+		"page": 1,
+		"page_size": 100,
+		"total_count": 4,
+		"total_pages": 1
+	}
+}

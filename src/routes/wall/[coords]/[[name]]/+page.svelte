@@ -7,6 +7,7 @@
 		Sunrise,
 		Sunset,
 		Thermometer,
+		TriangleAlert,
 		Umbrella,
 		WifiOff,
 		Wind
@@ -20,6 +21,7 @@
 	import TomorrowTile from '#lib/components/TomorrowTile.svelte';
 	import WallCustomize from '#lib/components/WallCustomize.svelte';
 	import WallOtherPlace from '#lib/components/WallOtherPlace.svelte';
+	import { warningTitle } from '#lib/components/WarningNotice.svelte';
 	import WeatherIcon from '#lib/components/WeatherIcon.svelte';
 	import { conditionLabel, rainAheadText, tomorrowText, wearText } from '#lib/components/labels.js';
 	import { comfortShift } from '#lib/activities.js';
@@ -32,6 +34,7 @@
 	import { falling, skyKind, skyPaint } from '#lib/sky.js';
 	import { summarize } from '#lib/summary.js';
 	import { tomorrowOutlook } from '#lib/tomorrow.js';
+	import { currentWarnings } from '#lib/warnings.js';
 	import {
 		burnInShift,
 		heroBlocks,
@@ -104,6 +107,10 @@
 		return rainAheadText(turn, at?.condition === 'snow', f);
 	});
 	const wear = $derived(whatToWear(hours, comfortShift[data.comfort]));
+	// Official warnings (X-01) in force now; ones still to come wait for the place page.
+	const warnings = $derived(
+		currentWarnings(forecast.warnings ?? [], local).filter((w) => w.onset <= local)
+	);
 	const commute = $derived(commuteCheck(forecast.hours, local, data.commute));
 	// The readings people glance at from across the room; the sun times only where the sun rises.
 	const readings = $derived([
@@ -239,6 +246,16 @@
 
 	{#if side}
 		<section class="flex min-w-0 flex-col gap-5" style:translate="{shift.x}px {shift.y}px">
+			{#each warnings as warning (warning.id)}
+				<p class="flex items-center gap-3 glass px-5 py-4 text-2xl font-bold" role="status">
+					<TriangleAlert
+						size={28}
+						class={['shrink-0', warning.level === 4 ? 'text-rose' : 'text-warm']}
+						aria-hidden="true"
+					/>
+					{warningTitle(warning)}
+				</p>
+			{/each}
 			{#if shows('rain') && turnText}
 				<p class="flex items-center gap-3 glass px-5 py-4 text-2xl font-bold" role="status">
 					<CloudRain size={28} class="shrink-0 text-rain" aria-hidden="true" />

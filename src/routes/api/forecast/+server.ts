@@ -12,6 +12,7 @@ import { coordinatesParam, upstream } from '#lib/server/params.js';
 import { memo } from '#lib/server/memo.js';
 import { skyEvents } from '#lib/server/sky.js';
 import { auroraTonight, fetchKp } from '#lib/server/aurora.js';
+import { atPlace, warningsAt } from '#lib/server/warnings.js';
 import { holidaysWithin, languagesOf, type PlaceHolidays } from '#lib/holidays.js';
 import { seaToday } from '#lib/sea.js';
 import type { Coordinates } from '#lib/weather.js';
@@ -28,21 +29,23 @@ function optional<T>(work: Promise<T>): Promise<T | null> {
 }
 
 /**
- * The public holidays of the place's country (F-26), this year and the next from December. The
- * country is looked up at about 10 km, so more places share one Nominatim request; a place right
- * on a border may get its neighbour's holidays.
+ * The place's country, looked up at about 10 km so more places share one Nominatim request; a
+ * place right on a border may get its neighbour's.
  */
-async function placeHolidays(coordinates: Coordinates, fetchFn: typeof fetch) {
+function placeCountry(coordinates: Coordinates, fetchFn: typeof fetch) {
 	const area = {
 		lat: Math.round(coordinates.lat * 10) / 10,
 		lon: Math.round(coordinates.lon * 10) / 10
 	};
+	return memo(`country:${area.lat},${area.lon}`, 30 * DAY, () => countryAt(area, fetchFn));
+}
+
+/** The public holidays of the place's country (F-26), this year and the next from December. */
+async function placeHolidays(country: Promise<string | null>, fetchFn: typeof fetch) {
 	return optional(
 		(async () => {
-			const country = await memo(`country:${area.lat},${area.lon}`, 30 * DAY, () =>
-				countryAt(area, fetchFn)
-			);
-			if (!country) return null;
+			const code = await country;
+			if (!code) return null;
 			const now = new Date();
 			const years = [
 				now.getUTCFullYear(),
@@ -50,10 +53,10 @@ async function placeHolidays(coordinates: Coordinates, fetchFn: typeof fetch) {
 			];
 			const lists = await Promise.all(
 				years.map((year) =>
-					memo(`holidays:${country}:${year}`, 30 * DAY, () => fetchHolidays(country, year, fetchFn))
+					memo(`holidays:${code}:${year}`, 30 * DAY, () => fetchHolidays(code, year, fetchFn))
 				)
 			);
-			return { country, list: lists.flat() };
+			return { country: code, list: lists.flat() };
 		})()
 	);
 }
@@ -65,7 +68,12 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 	const demoParam = url.searchParams.get('demo');
 	const demo = demoScenarios.find((d) => d === demoParam) as DemoScenario | undefined;
 
-	const holidaysLookup = placeHolidays(coordinates, fetch);
+	const country = placeCountry(coordinates, fetch);
+	const holidaysLookup = placeHolidays(country, fetch);
+	// Official warnings (X-01), in Europe; without an answer in time the page shows none.
+	const warningsLookup = optional(
+		country.then((code) => (code ? warningsAt(coordinates, code, fetch) : []))
+	);
 	const nowcastLookup = optional(
 		memo(`nowcast:${coordinates.lat},${coordinates.lon}`, 10 * MINUTE, () =>
 			fetchNowcast(coordinates, fetch)
@@ -102,6 +110,8 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 		const nowcast = steps?.filter((s) => s.time >= `${time.slice(0, 13)}:00`).slice(0, 9);
 		const marine = await marineLookup;
 		const sea = marine && seaToday(marine, time);
+		const issued = await warningsLookup;
+		const warnings = issued && atPlace(issued, forecast.utcOffsetSeconds);
 		// Open-Meteo updates hourly; 15 minutes keeps "now" fresh while the CDN absorbs repeats.
 		setHeaders({
 			'cache-control':
@@ -112,7 +122,8 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 			sky,
 			...(holidays && { holidays }),
 			...(sea && { sea }),
-			...(nowcast?.length && { nowcast })
+			...(nowcast?.length && { nowcast }),
+			...(warnings?.length && { warnings })
 		});
 	});
 };

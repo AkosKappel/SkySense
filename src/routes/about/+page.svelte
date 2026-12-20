@@ -80,6 +80,16 @@
 			</a>
 			· ODbL
 		</p>
+		<p>
+			{m.about_warnings()}
+			<a
+				href="https://meteoalarm.org"
+				class="font-semibold underline underline-offset-4"
+				rel="noopener"
+			>
+				meteoalarm.org
+			</a>
+		</p>
 		<p>{m.about_space()}</p>
 		<p>{m.about_languages()}</p>
 		<h2 class="question pt-2">{m.about_accessibility_title()}</h2>

@@ -26,6 +26,7 @@
 		<p class="answer">{m.privacy_summary()}</p>
 		<p>{m.privacy_location()}</p>
 		<p>{m.privacy_reverse()}</p>
+		<p>{m.privacy_warnings()}</p>
 		<p>{m.privacy_radar()}</p>
 		<p>{m.privacy_device()}</p>
 		<p>{m.privacy_hosting()}</p>

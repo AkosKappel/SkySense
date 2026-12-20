@@ -488,6 +488,22 @@ test("the forecast carries the country's public holidays in its days", async ({ 
 	});
 });
 
+test('shows an official warning only where its area covers the place', async ({ page }) => {
+	// The recorded wind warning covers the district of Malacky, north of Bratislava.
+	await page.goto('/p/48.43,17.02/Malacky');
+	await placeReady(page);
+	const warnings = page.getByRole('region', { name: 'Official weather warnings' });
+	await expect(warnings.getByText('Yellow warning: wind')).toBeVisible();
+	await expect(warnings.getByRole('link', { name: /through EUMETNET – MeteoAlarm/ })).toBeVisible();
+	await warnings.getByText('What the weather service says').click();
+	await expect(warnings.getByText('Wind gusts up to 21 m/s are expected')).toBeVisible();
+	await expectAccessible(page);
+
+	await page.goto('/p/48.15,17.11/Bratislava');
+	await placeReady(page);
+	await expect(page.getByRole('region', { name: 'Official weather warnings' })).toHaveCount(0);
+});
+
 test('the reverse geocoder answers with a town name and checks its input', async ({ request }) => {
 	const named = await request.get('/api/reverse?lat=69.65&lon=18.96&lang=en');
 	expect(await named.json()).toEqual({ name: 'Tromsø' });

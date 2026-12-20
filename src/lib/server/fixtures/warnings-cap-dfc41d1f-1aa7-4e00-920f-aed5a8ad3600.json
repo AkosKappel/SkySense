@@ -1,0 +1,90 @@
+{
+	"identifier": "2.49.0.0.703.0.SK.261219100900.6b2657f0_MA_U2",
+	"incidents": "Update",
+	"info": [
+		{
+			"area": [
+				{
+					"areaDesc": "Malacky",
+					"geocode": [
+						{
+							"value": "SK106",
+							"valueName": "EMMA_ID"
+						}
+					]
+				}
+			],
+			"category": ["Met"],
+			"certainty": "Likely",
+			"contact": "Slovensk\u00fd Hydrometeorologick\u00fd \u00fastav, Jes\u00e9niova 17, 833 15 Bratislava, +421 2 59 415 111",
+			"description": "V okrese Malacky\nsa MIESTAMI o\u010dak\u00e1va v\u00fdskyt vetra, ktor\u00fd dosiahne kr\u00e1tkodobo (v n\u00e1razoch) r\u00fdchlos\u0165 18 - 21 m/s (65 - 75 km/h)\na priemern\u00fa r\u00fdchlos\u0165 12 - 15 m/s (45 - 55 km/h).\n\nT\u00e1to r\u00fdchlos\u0165 predstavuje potenci\u00e1lne nebezpe\u010denstvo pre \u013eudsk\u00e9 aktivity.\nPredpokladan\u00e1 r\u00fdchlos\u0165 vetra je v danej ro\u010dnej dobe a oblasti be\u017en\u00e1,\nale m\u00f4\u017ee sp\u00f4sobi\u0165 \u0161kody men\u0161ieho rozsahu.",
+			"effective": "2026-12-19T10:09:00-00:00",
+			"event": "V\u00fdstraha pred vetrom",
+			"expires": "2026-12-20T17:00:00-00:00",
+			"headline": "O\u010dak\u00e1vame n\u00e1razy vetra s r\u00fdchlos\u0165ou a\u017e 21 m/s",
+			"instruction": "ZV\u00dd\u0160TE POZORNOS\u0164 pred zv\u00edren\u00fdm prachom a \u00falomkami un\u00e1\u0161an\u00fdmi vetrom.\nJe mo\u017en\u00e9 lok\u00e1lne naru\u0161enie aktiv\u00edt vonku a zhor\u0161enie jazdn\u00fdch podmienok v\u010faka zn\u00ed\u017eenej vidite\u013enosti.",
+			"language": "sk",
+			"onset": "2026-12-20T06:00:00-00:00",
+			"parameter": [
+				{
+					"value": "2; yellow; Moderate",
+					"valueName": "awareness_level"
+				},
+				{
+					"value": "1; Wind",
+					"valueName": "awareness_type"
+				}
+			],
+			"responseType": ["None"],
+			"senderName": "Slovensk\u00fd Hydrometeorologick\u00fd \u00fastav",
+			"severity": "Moderate",
+			"urgency": "Future",
+			"web": "http://www.shmu.sk/?page=987"
+		},
+		{
+			"area": [
+				{
+					"areaDesc": "Malacky",
+					"geocode": [
+						{
+							"value": "SK106",
+							"valueName": "EMMA_ID"
+						}
+					]
+				}
+			],
+			"category": ["Met"],
+			"certainty": "Likely",
+			"contact": "Slovak Hydrometeorological Institute, Jeseniova 17, 833 15 Bratislava, Slovakia, +421 2 59 415 111",
+			"description": "We expect strong wind in district Malacky.\nWind gusts can reach 18 - 21 m/s (65 - 75 km/h).\nThis wind speed represents potential risk for human activities.",
+			"effective": "2026-12-19T10:09:00-00:00",
+			"event": "Moderate wind warning",
+			"expires": "2026-12-20T17:00:00-00:00",
+			"headline": "Wind gusts up to 21 m/s are expected",
+			"instruction": "BE AWARE of debris being blown around. Localised outdoor activity disruption is possible due to debris.",
+			"language": "en-GB",
+			"onset": "2026-12-20T06:00:00-00:00",
+			"parameter": [
+				{
+					"value": "2; yellow; Moderate",
+					"valueName": "awareness_level"
+				},
+				{
+					"value": "1; Wind",
+					"valueName": "awareness_type"
+				}
+			],
+			"responseType": ["None"],
+			"senderName": "Slovak Hydrometeorological Institute",
+			"severity": "Moderate",
+			"urgency": "Future",
+			"web": "http://www.shmu.sk/?page=987"
+		}
+	],
+	"msgType": "Update",
+	"references": "http://www.shmu.sk,2.49.0.0.703.0.SK.261219100900.6b2657f0_MA_U1,2026-12-20T04:13:13-00:00",
+	"scope": "Public",
+	"sender": "http://www.shmu.sk",
+	"sent": "2026-12-20T10:36:42-00:00",
+	"status": "Actual"
+}
