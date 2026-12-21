@@ -10,10 +10,16 @@ on:
 
 permissions: {}
 
+# Each production deploy gets its own check; a newer one never cancels it.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   smoke:
     if: github.event_name == 'workflow_dispatch' || github.event.client_payload.environment == 'production'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       # The production domain, not the deployment's own URL, which Vercel's protection may hide.
       SITE: https://skysense.akoskappel.dev
