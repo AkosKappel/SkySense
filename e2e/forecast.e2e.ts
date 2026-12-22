@@ -338,22 +338,38 @@ test('the status bar colour follows the sky in each theme', async ({ context, pa
 	await expect(meta).toHaveCount(2);
 });
 
-test('the weather theme is light under a clear day and dark under rain', async ({
-	context,
-	page
-}) => {
-	await context.addCookies([
-		{ name: 'skysense_theme', value: 'weather', url: 'http://localhost:4173' }
-	]);
-	const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
-	await page.goto('/p/48.15,17.11/Bratislava');
-	expect(await scheme()).toBe('dark');
-	await page.goto('/p/40.42,-3.7/Madrid?demo=heat');
-	expect(await scheme()).toBe('light');
-	// Without a sky, it follows the system like "Like the system".
-	await page.goto('/settings');
-	expect(await scheme()).toBe('light dark');
-});
+for (const system of ['light', 'dark'] as const) {
+	test(`the weather theme follows the sky on a ${system} system`, async ({ context, page }) => {
+		await context.addCookies([
+			{ name: 'skysense_theme', value: 'weather', url: 'http://localhost:4173' }
+		]);
+		await page.emulateMedia({ colorScheme: system });
+		// The text as well as the scheme: the build resolves `light-dark()` in the stylesheet by its
+		// own variables, which can disagree with `color-scheme`.
+		const shows = async (scheme: string, text: 'light' | 'dark') => {
+			await expect(page.locator('html')).toHaveCSS('color-scheme', scheme);
+			await expect(page.locator('body')).toHaveCSS(
+				'color',
+				text === 'light' ? 'rgb(255, 255, 255)' : 'rgb(15, 23, 42)'
+			);
+		};
+		await page.goto('/p/40.42,-3.7/Madrid?demo=heat');
+		await shows('light', 'dark');
+		await page.goto('/p/69.35,88.2/Norilsk');
+		await expect(page.locator('[data-sky]')).toHaveAttribute('data-sky', 'night-cloudy');
+		await shows('dark', 'light');
+		await page.goto('/p/48.15,17.11/Bratislava');
+		await shows('dark', 'light');
+		// Without a sky, it follows the system like "Like the system", also when navigating there
+		// and back.
+		await page.getByRole('link', { name: 'Settings' }).first().click();
+		await expect(page).toHaveURL(/\/settings$/);
+		await shows('light dark', system === 'light' ? 'dark' : 'light');
+		await page.goBack();
+		await expect(page.locator('[data-sky]')).toHaveAttribute('data-sky', 'day-cloudy');
+		await shows('dark', 'light');
+	});
+}
 
 test('switches the language from the footer and comes back to the page', async ({ page }) => {
 	await page.goto('/about');

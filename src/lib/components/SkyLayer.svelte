@@ -35,8 +35,9 @@
 		});
 	});
 
-	// "Like the weather" (U-13) picks the scheme from this sky. A style in the server-rendered head,
-	// not an attribute set after hydration, so the first paint is already right.
+	// "Like the weather" (U-13) picks the scheme from this sky. A meta tag in the server-rendered
+	// head, not an attribute set after hydration, so the first paint is already right. The rules
+	// that read it are in layout.css: the build adds the variables `light-dark()` needs only there.
 	const scheme = $derived(page.data.theme === 'weather' ? weatherScheme(kind) : null);
 	const light = () => (scheme ? scheme === 'light' : isLight());
 
@@ -118,10 +119,7 @@
 </script>
 
 <svelte:head>
-	{#if scheme}
-		<!-- eslint-disable-next-line svelte/no-at-html-tags -- a constant, one of two schemes -->
-		{@html `<style>html:root[data-theme='weather']{color-scheme:${scheme}}</style>`}
-	{/if}
+	{#if scheme}<meta name="sky-scheme" content={scheme} />{/if}
 </svelte:head>
 
 <div

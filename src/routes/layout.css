@@ -45,6 +45,13 @@
 :root[data-theme='weather'] {
 	color-scheme: light dark;
 }
+/* `:where` keeps these as specific as the rules above, so the print styles still win. */
+:root[data-theme='weather']:where(:has(meta[name='sky-scheme'][content='light'])) {
+	color-scheme: light;
+}
+:root[data-theme='weather']:where(:has(meta[name='sky-scheme'][content='dark'])) {
+	color-scheme: dark;
+}
 /* For parts that stay dark in any theme: the radar map and its labels. The build turns
    `light-dark()` into variables fixed where each token is defined, so the tokens the map uses
    are set again here rather than following `color-scheme` alone. */
