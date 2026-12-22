@@ -83,13 +83,19 @@ test('reopens the last place and keeps saved places', async ({ page }) => {
 
 test('saves places to a file and loads them back', async ({ page }) => {
 	await page.goto('/?choose');
-	await page.getByText('Load from a file').setInputFiles({
-		name: 'skysense-places.json',
-		mimeType: 'application/json',
-		buffer: Buffer.from(JSON.stringify([{ name: 'Madrid', lat: 40.42, lon: -3.7 }]))
-	});
+	const madrid = page.getByRole('link', { name: 'Madrid' });
+	// A file picked before the page has hydrated is ignored, so it is picked again until it loads.
+	await expect(async () => {
+		if (!(await madrid.count())) {
+			await page.getByText('Load from a file').setInputFiles({
+				name: 'skysense-places.json',
+				mimeType: 'application/json',
+				buffer: Buffer.from(JSON.stringify([{ name: 'Madrid', lat: 40.42, lon: -3.7 }]))
+			});
+		}
+		await expect(madrid).toBeVisible({ timeout: 2000 });
+	}).toPass({ timeout: 20_000 });
 	await expect(page.getByText('Added one place.')).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Madrid' })).toBeVisible();
 
 	const download = page.waitForEvent('download');
 	await page.getByRole('button', { name: 'Save to a file' }).click();
@@ -516,6 +522,8 @@ test('compares two saved places day by day', async ({ page }) => {
 	await page.goto('/p/40.42,-3.7/Madrid');
 	await savePlace(page);
 	await page.goto('/p/48.15,17.11/Bratislava');
+	// Tiles above the form load as it scrolls into view and move the button from under the click.
+	await placeReady(page);
 	await page.getByLabel('Compare with').selectOption({ label: 'Madrid' });
 	await page.getByRole('button', { name: 'Compare', exact: true }).click();
 	await expect(page).toHaveURL(
