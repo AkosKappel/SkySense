@@ -17,7 +17,7 @@ function utcStamp(local: string, timeZone: string): string {
  * Commas, semicolons and backslashes are special in text values; newlines become \n. A lone \r
  * counts as one: the place's name comes from the address, and must not start a line of its own.
  */
-const escape = (text: string) =>
+const escapeText = (text: string) =>
 	text.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r\n?|\n/g, '\\n');
 
 const encoder = new TextEncoder();
@@ -67,8 +67,8 @@ export function toIcs(
 			`DTSTAMP:${stamp}`,
 			`DTSTART:${utcStamp(event.start, timeZone)}`,
 			`DTEND:${utcStamp(event.end, timeZone)}`,
-			`SUMMARY:${escape(event.title)}`,
-			`DESCRIPTION:${escape(event.description)}`,
+			`SUMMARY:${escapeText(event.title)}`,
+			`DESCRIPTION:${escapeText(event.description)}`,
 			'END:VEVENT'
 		]),
 		'END:VCALENDAR'
