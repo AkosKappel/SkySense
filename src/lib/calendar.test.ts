@@ -30,6 +30,12 @@ describe('toIcs', () => {
 		expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
 	});
 
+	it('keeps a line break in a name from adding lines to the file', () => {
+		const event = { start: '2026-11-12T12:00', end: '2026-11-12T13:00', description: '' };
+		const file = toIcs([{ ...event, title: 'Run\rURL:x\r\nURL:y' }], 'UTC', 'run');
+		expect(file).toContain('SUMMARY:Run\\nURL:x\\nURL:y\r\n');
+	});
+
 	it('folds lines longer than 75 octets without cutting a character', () => {
 		const line = `DESCRIPTION:${'ő'.repeat(60)}`;
 		const folded = fold(line);

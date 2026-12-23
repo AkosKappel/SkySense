@@ -14,7 +14,9 @@ export function coordinatesParam(url: URL): Coordinates {
 /** A `YYYY-MM-DD` query parameter that is a real date, or a 400. */
 export function dateParam(url: URL, name: string): string {
 	const value = url.searchParams.get(name) ?? '';
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) {
+	const ms = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(value) : NaN;
+	// Date.parse reads 30 February as 2 March, so the date has to come out as it went in.
+	if (Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== value) {
 		error(400, `${name} must be YYYY-MM-DD`);
 	}
 	return value;

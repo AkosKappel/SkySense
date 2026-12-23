@@ -232,6 +232,12 @@ describe('requests', () => {
 		expect(forecast.current.time).toBe('2026-11-10T10:00');
 	});
 
+	it('treats an answer cut off halfway like a failed request', async () => {
+		const fetchFn = route(() => new Response('{"timezone":'));
+		await expect(fetchForecast({ lat: 1, lon: 1 }, fetchFn)).rejects.toThrow(WeatherServiceError);
+		expect(forecastCalls(fetchFn)).toHaveLength(2);
+	});
+
 	it('does not retry when the rate limit is hit', async () => {
 		const fetchFn = route(() => new Response('slow down', { status: 429 }));
 		await expect(fetchForecast({ lat: 1, lon: 1 }, fetchFn)).rejects.toThrow('answered 429');

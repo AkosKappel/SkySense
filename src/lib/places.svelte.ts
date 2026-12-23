@@ -42,14 +42,14 @@ function read(): SavedPlace[] {
 
 const same = (a: Coordinates, b: Coordinates) => formatCoordinates(a) === formatCoordinates(b);
 
-/**
- * A saved place's key in lists. "My location" can round to the same coordinates as a saved
- * place, so it has its own key; there is only ever one.
- */
 /** The name a place's page shows: the town for "My location" when it is known. */
 export const pageName = (place: SavedPlace) =>
 	place.live ? (place.detail ?? m.my_location()) : place.name;
 
+/**
+ * A saved place's key in lists. "My location" can round to the same coordinates as a saved
+ * place, so it has its own key; there is only ever one.
+ */
 export const placeKey = (place: SavedPlace) => (place.live ? 'live' : formatCoordinates(place));
 
 class SavedPlaces {

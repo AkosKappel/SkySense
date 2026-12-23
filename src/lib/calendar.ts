@@ -13,8 +13,12 @@ function utcStamp(local: string, timeZone: string): string {
 		.replace(/\.\d{3}/, '');
 }
 
-/** Commas, semicolons and backslashes are special in text values; newlines become \n. */
-const escape = (text: string) => text.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
+/**
+ * Commas, semicolons and backslashes are special in text values; newlines become \n. A lone \r
+ * counts as one: the place's name comes from the address, and must not start a line of its own.
+ */
+const escape = (text: string) =>
+	text.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r\n?|\n/g, '\\n');
 
 const encoder = new TextEncoder();
 

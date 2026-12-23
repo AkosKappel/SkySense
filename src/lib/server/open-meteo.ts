@@ -1091,6 +1091,8 @@ async function getJson(url: URL, fetchFn: typeof fetch, headers?: HeadersInit): 
 		let response: Response;
 		try {
 			response = await fetchFn(url, { headers, signal: AbortSignal.timeout(8000) });
+			// Inside the try: the timeout or a dropped connection can also hit while the body arrives.
+			if (response.ok) return await response.json();
 		} catch (cause) {
 			if (attempt < 2) {
 				await new Promise((done) => setTimeout(done, RETRY_DELAY_MS));
@@ -1098,7 +1100,6 @@ async function getJson(url: URL, fetchFn: typeof fetch, headers?: HeadersInit): 
 			}
 			throw new WeatherServiceError('Weather service unreachable', { cause });
 		}
-		if (response.ok) return response.json();
 		if (response.status >= 500 && attempt < 2) {
 			await new Promise((done) => setTimeout(done, RETRY_DELAY_MS));
 			continue;
