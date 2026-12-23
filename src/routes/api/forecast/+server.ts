@@ -85,6 +85,8 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 			fetchMarine(coordinates, fetch)
 		)
 	);
+	// One NOAA forecast serves every place; without it there is simply no aurora line.
+	const kpLookup = optional(memo('kp', HOUR, () => fetchKp(fetch)));
 	return upstream(async () => {
 		// The health check shares this cache entry, so the moon is added after it, not inside it.
 		const forecast = await memo(
@@ -93,9 +95,7 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 			() => fetchForecast(coordinates, fetch, demo)
 		);
 		const { time } = forecast.current;
-		// One NOAA forecast serves every place. Failures are not kept, and without it there is
-		// simply no aurora line.
-		const kp = await memo('kp', HOUR, () => fetchKp(fetch)).catch(() => []);
+		const kp = (await kpLookup) ?? [];
 		const sky = {
 			...skyEvents(coordinates, time, forecast.utcOffsetSeconds),
 			aurora: auroraTonight(kp, coordinates, time, forecast.utcOffsetSeconds)
@@ -112,10 +112,13 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 		const sea = marine && seaToday(marine, time);
 		const issued = await warningsLookup;
 		const warnings = issued && atPlace(issued, forecast.utcOffsetSeconds);
-		// Open-Meteo updates hourly; 15 minutes keeps "now" fresh while the CDN absorbs repeats.
+		// Open-Meteo updates hourly; 15 minutes keeps "now" fresh while the CDN absorbs repeats. When
+		// the warnings did not answer in time, the copy is short-lived: by the next request they are
+		// usually in memory, and readers should not miss one for 25 minutes.
 		setHeaders({
-			'cache-control':
-				'public, max-age=300, s-maxage=900, stale-while-revalidate=600, stale-if-error=86400'
+			'cache-control': issued
+				? 'public, max-age=300, s-maxage=900, stale-while-revalidate=600, stale-if-error=86400'
+				: 'public, max-age=60, s-maxage=60, stale-if-error=86400'
 		});
 		return json({
 			...forecast,

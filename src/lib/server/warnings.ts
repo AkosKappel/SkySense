@@ -216,6 +216,18 @@ const inBox = ({ box }: Area, { lat, lon }: Coordinates) =>
 	lon >= box.west && lon <= box.east && lat >= box.south && lat <= box.north;
 
 /**
+ * The results that came through, so one failed request does not hide the other warnings. Fails
+ * when none did: "unknown" must not pass for "no warnings".
+ */
+async function settled<T>(work: Promise<T>[]): Promise<T[]> {
+	const results = await Promise.allSettled(work);
+	const done = results.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+	const failed = results.find((r) => r.status === 'rejected');
+	if (failed && !done.length) throw failed.reason;
+	return done;
+}
+
+/**
  * The warnings at a place in a MeteoAlarm country (`country` as ISO 3166-1 alpha-2, any case), with
  * times in UTC: it runs beside the forecast, before the place's offset is known (`atPlace`).
  * Elsewhere none.
@@ -237,7 +249,7 @@ export async function warningsAt(
 			if (!parsed.success) throw new WeatherServiceError('Unexpected warning area');
 			return parsed.data.geometry as Outline;
 		});
-	const hits = await Promise.all(
+	const hits = await settled(
 		areas
 			.filter((area) => inBox(area, coordinates))
 			.map(async (area) => ({
@@ -248,7 +260,7 @@ export async function warningsAt(
 	const alerts = [
 		...new Map(hits.filter((h) => h.inside).map((h) => [h.area.alertId, h.area])).values()
 	];
-	const messages = await Promise.all(
+	const messages = await settled(
 		alerts.map((area) =>
 			memo(`warning:${area.alertId}`, HOUR, async () =>
 				SKYSENSE_FIXTURES ? fixture(`cap-${area.alertId}`) : getJson(area.message, fetchFn)

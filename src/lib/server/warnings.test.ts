@@ -70,6 +70,24 @@ describe('warningsAt', () => {
 		expect(calls).toHaveLength(3);
 	});
 
+	it('keeps a warning when another area fails, and fails when every area does', async () => {
+		const { fetchFn } = fakeFetch();
+		// The second area's box covers the place too, but its outline answers 404.
+		const [first, second, ...rest] = list.features;
+		const wide = { ...second, geometry: first.geometry };
+		const only = (features: unknown[]) =>
+			(async (input: string | URL) =>
+				String(input).includes('/locations/SK?')
+					? Response.json({ ...list, features })
+					: fetchFn(input)) as typeof fetch;
+		const place = { lat: 48.43, lon: 17.02 };
+		const found = await warningsAt(place, 'sk', only([first, wide, ...rest]));
+		expect(found.map((w) => w.hazard)).toEqual(['wind']);
+
+		clearMemo();
+		await expect(warningsAt(place, 'sk', only([wide]))).rejects.toThrow();
+	});
+
 	it('finds none outside the outlines, and asks nothing outside MeteoAlarm', async () => {
 		const { fetchFn, calls } = fakeFetch();
 		expect(await warningsAt({ lat: 48.15, lon: 17.11 }, 'sk', fetchFn)).toEqual([]);
