@@ -49,6 +49,8 @@
 
 	function search() {
 		clearTimeout(timer);
+		// An answer still on its way belongs to the old text; it must not reopen the list.
+		latest++;
 		const q = query.trim();
 		if (q.length < 2) {
 			results = [];
@@ -85,8 +87,8 @@
 	function openPlace(place: SavedPlace, save = true) {
 		if (save) savedPlaces.add(place);
 		// On the map page the search stays on screen, so it closes its list after a choice.
-		results = [];
 		query = '';
+		search();
 		const params = { coords: formatCoordinates(place), name: encodeURIComponent(place.name) };
 		goto(
 			to === 'map'

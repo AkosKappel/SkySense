@@ -41,6 +41,22 @@ describe('PlaceSearch', () => {
 		await expect.element(field).toHaveValue('');
 	});
 
+	it('ignores an answer that arrives after the field was cleared', async () => {
+		const { promise: pending, resolve: respond } = Promise.withResolvers<Response>();
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(() => pending)
+		);
+		const screen = await render(PlaceSearch);
+		const field = screen.getByRole('combobox', { name: 'Search for a place' });
+		await field.fill('Bratisl');
+		await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+		await field.fill('');
+		respond(Response.json(places));
+		await new Promise((done) => setTimeout(done, 100));
+		await expect.element(screen.getByRole('option')).not.toBeInTheDocument();
+	});
+
 	it('lists matches and opens the chosen place with the keyboard', async () => {
 		answer(Response.json(places));
 		const screen = await render(PlaceSearch);
