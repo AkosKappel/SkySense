@@ -22,7 +22,7 @@
 			'@type': 'WebApplication',
 			name: 'SkySense',
 			url: SITE_URL,
-			description: m.tagline(),
+			description: m.about_what(),
 			applicationCategory: 'UtilitiesApplication',
 			operatingSystem: 'Any',
 			inLanguage: locales,
@@ -61,11 +61,11 @@
 </script>
 
 <svelte:head>
-	<meta name="description" content={m.tagline()} />
+	<meta name="description" content={m.about_what()} />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="SkySense" />
 	<meta property="og:title" content="SkySense" />
-	<meta property="og:description" content={m.tagline()} />
+	<meta property="og:description" content={m.about_what()} />
 	<meta property="og:locale" content={getLocale()} />
 	<meta property="og:image" content="{page.url.origin}/og.png" />
 	<meta property="og:image:width" content="1200" />

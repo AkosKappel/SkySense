@@ -59,7 +59,7 @@
 </script>
 
 <svelte:head>
-	<title>SkySense</title>
+	<title>SkySense · {m.tagline()}</title>
 </svelte:head>
 
 <main class="mx-auto flex min-h-dvh max-w-[88rem] flex-col px-4 pt-4 md:px-8 md:pt-8">

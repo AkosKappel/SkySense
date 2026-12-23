@@ -55,7 +55,7 @@ test('pages describe themselves for link previews', async ({ page }) => {
 	);
 	await expect(page.locator('meta[name="description"]')).toHaveAttribute(
 		'content',
-		'The weather, made sense of.'
+		'SkySense answers the questions you actually have about the weather, and says how sure it is.'
 	);
 	// Public pages name the production address (P-11); place pages are personal and do not.
 	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -63,12 +63,15 @@ test('pages describe themselves for link previews', async ({ page }) => {
 		'https://skysense.akoskappel.dev/about'
 	);
 	await page.goto('/');
+	await expect(page).toHaveTitle('SkySense · The weather, made sense of.');
 	const app = JSON.parse(
 		(await page.locator('script[type="application/ld+json"]').textContent()) ?? ''
 	);
 	expect(app).toMatchObject({ '@type': 'WebApplication', name: 'SkySense' });
 	await page.goto('/p/48.15,17.11/Bratislava');
 	await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+	await page.goto('/map/48.15,17.11/Bratislava');
+	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
 
 test('only the embeddable card may be framed by other sites', async ({ page }) => {

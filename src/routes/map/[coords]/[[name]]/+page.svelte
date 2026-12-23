@@ -31,6 +31,7 @@
 
 <svelte:head>
 	<title>{m.map_title({ place: name })} · SkySense</title>
+	<meta name="robots" content="noindex" />
 </svelte:head>
 
 <main class="mx-auto flex min-h-dvh max-w-[88rem] flex-col px-4 pt-5 md:px-8">
