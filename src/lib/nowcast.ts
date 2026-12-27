@@ -1,7 +1,7 @@
 // Rain in the next two hours from 15-minute data (M-02), only where a model runs natively at that
 // step (ICON-D2 over central Europe, AROME over France and around, HRRR over the United States).
 // Elsewhere Open-Meteo would interpolate hourly data, which would sound more precise than it is.
-import { RAIN_LIKELY, type Hour } from '#lib/weather.js';
+import { mayRain, RAIN_LIKELY, type Hour } from '#lib/weather.js';
 
 export type NowcastStep = { time: string; rain: number };
 
@@ -44,13 +44,13 @@ export function rainAhead(
 	hours: Hour[],
 	now: string
 ): RainAhead | null {
-	const wetHour = (hours[0]?.rainChance ?? 0) >= RAIN_LIKELY;
+	const wetHour = hours.length > 0 && mayRain(hours[0]);
 	// Quarter hours left over from an earlier fetch (a wall offline for a while) no longer count.
 	if (steps?.some((s) => s.time > now)) {
 		const found = rainTurn(steps, now, wetHour);
 		return found && { ...found, quarter: true };
 	}
 	const next = hours[1];
-	if (!next || next.rainChance >= RAIN_LIKELY === wetHour) return null;
+	if (!next || (wetHour ? mayRain(next) : next.rainChance < RAIN_LIKELY)) return null;
 	return { turn: wetHour ? 'stops' : 'starts', at: next.time, quarter: false };
 }

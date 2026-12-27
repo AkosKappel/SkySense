@@ -179,40 +179,60 @@ export type RainWindow = {
 	startsNow: boolean;
 	/** Still wet at the end of the hours looked at, so `until` is not when it stops. */
 	openEnded: boolean;
+	/** An hour of it reaches RAIN_LIKELY; otherwise it is only what the hours' icons show. */
+	likely: boolean;
 	/** What falls: thunderstorms win over everything, snow only when no hour brings rain. */
 	kind: 'rain' | 'snow' | 'mixed' | 'thunder';
 };
 
 const wet: Condition[] = ['drizzle', 'rain', 'showers'];
 
+/** Whether something falls from the sky in this weather. */
+export const isFalling = (condition: Condition) =>
+	wet.includes(condition) || condition === 'snow' || condition === 'thunder';
+
 /**
- * The first stretch of likely rain within the next `withinHours`. `until` is the hour the rain
- * is expected to stop, so a single rainy hour 14:00 gives 14:00 to 15:00.
+ * Rain is likely, or the hour's icon shows it. The two come from different models: a trace of rain
+ * often has a weather code but a chance near 0%, and the text must not call such an hour dry.
  */
-export function nextRain(hours: Hour[], withinHours = 24): RainWindow | null {
+export const mayRain = (hour: Hour) => hour.rainChance >= RAIN_LIKELY || isFalling(hour.condition);
+
+/**
+ * Every stretch of likely or possible rain within the next `withinHours`. `until` is the hour the
+ * rain is expected to stop, so a single rainy hour 14:00 gives 14:00 to 15:00.
+ */
+export function rainSpells(hours: Hour[], withinHours = 24): RainWindow[] {
 	const window = hours.slice(0, withinHours);
-	const start = window.findIndex((h) => h.rainChance >= RAIN_LIKELY);
-	if (start === -1) return null;
-	let end = start;
-	while (end + 1 < window.length && window[end + 1].rainChance >= RAIN_LIKELY) end++;
-	const until = hours[end + 1]?.time ?? addHour(hours[end].time);
-	const during = window.slice(start, end + 1).map((h) => h.condition);
-	const snow = during.includes('snow');
-	const kind = during.includes('thunder')
-		? 'thunder'
-		: snow && during.some((c) => wet.includes(c))
-			? 'mixed'
-			: snow
-				? 'snow'
-				: 'rain';
-	return {
-		from: window[start].time,
-		until,
-		startsNow: start === 0,
-		openEnded: end === window.length - 1,
-		kind
-	};
+	const spells: RainWindow[] = [];
+	for (let start = 0; start < window.length; start++) {
+		if (!mayRain(window[start])) continue;
+		let end = start;
+		while (end + 1 < window.length && mayRain(window[end + 1])) end++;
+		const during = window.slice(start, end + 1);
+		const conditions = during.map((h) => h.condition);
+		const snow = conditions.includes('snow');
+		spells.push({
+			from: window[start].time,
+			until: hours[end + 1]?.time ?? addHour(hours[end].time),
+			startsNow: start === 0,
+			openEnded: end === window.length - 1,
+			likely: during.some((h) => h.rainChance >= RAIN_LIKELY),
+			kind: conditions.includes('thunder')
+				? 'thunder'
+				: snow && conditions.some((c) => wet.includes(c))
+					? 'mixed'
+					: snow
+						? 'snow'
+						: 'rain'
+		});
+		start = end;
+	}
+	return spells;
 }
+
+/** The first stretch of likely rain within the next `withinHours`. */
+export const nextRain = (hours: Hour[], withinHours = 24): RainWindow | null =>
+	rainSpells(hours, withinHours).find((spell) => spell.likely) ?? null;
 
 function addHour(time: string): string {
 	const date = new Date(`${time}:00Z`);

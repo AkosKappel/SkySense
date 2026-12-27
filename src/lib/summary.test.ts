@@ -39,7 +39,7 @@ describe('summarize', () => {
 				day((i) => (i >= 14 && i < 16 ? 80 : 10)),
 				10
 			)
-		).toEqual([{ key: 'later', fall: 'rain', from: '2026-11-10T14:00', hours: 2 }]);
+		).toEqual([{ key: 'later', fall: 'rain', from: '2026-11-10T14:00', hours: 2, today: true }]);
 	});
 
 	it('says when rain that is falling stops, or that it lasts', () => {
@@ -51,7 +51,8 @@ describe('summarize', () => {
 		).toEqual({
 			key: 'now',
 			fall: 'rain',
-			until: '2026-11-10T03:00'
+			until: '2026-11-10T03:00',
+			today: true
 		});
 		expect(
 			summarize(
@@ -65,6 +66,42 @@ describe('summarize', () => {
 				10
 			)[0]
 		).toMatchObject({ key: 'rest' });
+	});
+
+	it('never says dry while a trace of rain falls, and names later rain', () => {
+		// Bajč, 2026-12-27: rain by the weather code with a 0% chance, likely rain a day later.
+		const trace = (last: number) =>
+			summarize(
+				day(
+					(i) => (i === 23 ? last : 0),
+					(i) => ({ condition: i < 4 ? 'rain' : 'cloudy' })
+				),
+				10
+			);
+		expect(trace(0)).toEqual([
+			{ key: 'now', fall: 'rain', until: '2026-11-10T04:00', today: true },
+			{ key: 'dryAfter' }
+		]);
+		expect(trace(60)[1]).toMatchObject({ key: 'next', from: '2026-11-10T23:00' });
+	});
+
+	it('says rain is only possible, or only likely, when that is what the hours show', () => {
+		const maybe = summarize(
+			day(
+				() => 10,
+				(i) => (i === 14 ? { condition: 'snow' } : {})
+			),
+			10
+		);
+		expect(maybe.map((s) => s.key)).toEqual(['maybe', 'dryAfter']);
+		const cloudy = summarize(
+			day(
+				(i) => (i < 3 ? 80 : 10),
+				() => ({ condition: 'cloudy' })
+			),
+			10
+		);
+		expect(cloudy.map((s) => s.key)).toEqual(['likely', 'dryAfter']);
 	});
 
 	it('adds strong gusts first, then frost, then heat', () => {
@@ -140,10 +177,17 @@ describe('summarize', () => {
 			const f = toForecast(raw);
 			return summarize(f.hours, f.current.temp);
 		};
-		expect(of(bratislava)[0]).toEqual({ key: 'now', fall: 'rain', until: '2026-11-10T16:00' });
-		expect(of(norilsk)).toEqual([{ key: 'dry' }]);
+		expect(of(bratislava).slice(0, 2)).toEqual([
+			{ key: 'now', fall: 'rain', until: '2026-11-10T16:00', today: true },
+			{ key: 'dryAfter' }
+		]);
+		// Two hours of snow by the icons, at a chance under 10%.
+		expect(of(norilsk)[0]).toMatchObject({ key: 'maybe', fall: 'snow', from: '2026-11-10T18:00' });
 		// 17:45 in Singapore: tomorrow's 30° at noon is not news yet.
-		expect(of(singapore)).toEqual([{ key: 'now', fall: 'rain', until: '2026-11-10T23:00' }]);
+		expect(of(singapore)).toEqual([
+			{ key: 'likely', fall: 'rain', until: '2026-11-10T23:00', today: true },
+			{ key: 'next', fall: 'thunder', from: '2026-11-11T11:00', today: false }
+		]);
 		expect(of(heat)[1]).toEqual({ key: 'heat', max: 35.1, time: '2026-07-10T16:00' });
 	});
 });

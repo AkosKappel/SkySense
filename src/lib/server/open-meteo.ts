@@ -252,6 +252,13 @@ export function toForecast(raw: unknown): Forecast {
 	}
 
 	const c = data.current;
+	// The first hour is shown as "Now", so it takes the current reading: the hourly value is for the
+	// full hour and can say fog while it already rains.
+	if (hours[0]?.time === currentHour) {
+		hours[0].condition = conditionOf(c.weather_code);
+		hours[0].temp = c.temperature_2m;
+		hours[0].feels = c.apparent_temperature;
+	}
 	return {
 		timezone: data.timezone,
 		utcOffsetSeconds: data.utc_offset_seconds,

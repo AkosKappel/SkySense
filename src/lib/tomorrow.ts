@@ -1,6 +1,6 @@
 // What about tomorrow? Tomorrow's high against today's, and the rain, snow or storms of its waking
 // hours. Returns keys and values; each language writes its own sentences.
-import { nextRain, type Day, type Hour } from '#lib/weather.js';
+import { isFalling, nextRain, rainSpells, type Day, type Hour } from '#lib/weather.js';
 
 /** Highs this close (°C) read as "about the same as today". */
 export const SAME_WITHIN = 2;
@@ -17,6 +17,8 @@ export type Outlook = {
 	temp: { key: 'warmer' | 'colder' | 'same'; diff: number };
 	fall:
 		| { key: 'dry' }
+		/** Some hour's icon shows rain or snow, but it is not likely. */
+		| { key: 'maybe' }
 		| { key: 'from'; kind: Fall; from: string }
 		| { key: 'window'; kind: Fall; from: string; until: string };
 };
@@ -35,17 +37,21 @@ export function tomorrowOutlook(days: Day[], hours: Hour[]): Outlook | null {
 	const key = Math.abs(diff) < SAME_WITHIN ? 'same' : diff > 0 ? 'warmer' : 'colder';
 
 	const rain = nextRain(waking, waking.length);
+	const maybe = rainSpells(waking, waking.length)[0];
 	// Sleet reads as rain to someone deciding on an umbrella, as in the summary.
 	const kind: Fall | null = rain ? (rain.kind === 'mixed' ? 'rain' : rain.kind) : null;
 	const fall: Outlook['fall'] =
 		!rain || !kind
-			? { key: 'dry' }
+			? { key: maybe ? 'maybe' : 'dry' }
 			: rain.openEnded
 				? { key: 'from', kind, from: rain.from }
 				: { key: 'window', kind, from: rain.from, until: rain.until };
 
-	const shown = rain
-		? waking.find((h) => h.time === rain.from)!
+	// The first hour with an icon to match: a likely hour can still be a cloudy one.
+	const spell = rain ?? maybe;
+	const shown = spell
+		? (waking.find((h) => h.time >= spell.from && isFalling(h.condition)) ??
+			waking.find((h) => h.time === spell.from)!)
 		: (waking.find((h) => h.time.endsWith('T12:00')) ?? waking[0]);
 
 	return { day: tomorrow, condition: shown.condition, temp: { key, diff: Math.abs(diff) }, fall };

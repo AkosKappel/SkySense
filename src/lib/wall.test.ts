@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Hour } from '#lib/weather.js';
 import {
 	burnInShift,
+	chosenLayout,
 	isEvening,
 	placeNow,
 	upcoming,
@@ -73,6 +74,19 @@ describe('wallLayout', () => {
 			'?show=clock&show=date&show=now&size=l&night=clock&also=40.42%2C-3.7%2FMadrid'
 		);
 		expect(layout(query.slice(1))).toEqual(clock);
+	});
+});
+
+describe('chosenLayout', () => {
+	const size = (query: string, saved?: string) =>
+		chosenLayout(new URLSearchParams(query), saved).size;
+
+	it('takes the address first, then the saved layout, then the standard wall', () => {
+		expect(size('size=s', '?size=l')).toBe('s');
+		expect(size('show=clock', '?size=l')).toBe('m');
+		expect(size('', '?size=l')).toBe('l');
+		expect(size('utm_source=x', '?size=l')).toBe('l');
+		expect(size('')).toBe('m');
 	});
 });
 

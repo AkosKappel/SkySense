@@ -169,6 +169,7 @@
 	"edit": "Upraviť",
 	"embed_open": "Celá predpoveď na SkySense",
 	"embed_umbrella_no": "V najbližších 24 hodinách dáždnik netreba.",
+	"embed_umbrella_maybe": "Pre istotu maj dáždnik poruke.",
 	"embed_umbrella_yes": "V najbližších 24 hodinách si vezmi dáždnik.",
 	"error_generic_title": "Niečo sa pokazilo.",
 	"error_not_found_body": "Skontroluj odkaz alebo miesto vyhľadaj znova.",
@@ -470,6 +471,7 @@
 	"sky_cloudy_tonight": "Oblohu dnes v noci asi zakryjú oblaky.",
 	"snow_depth": "Snehová pokrývka",
 	"summary_dry": "Nasledujúcich 24 hodín sucho.",
+	"summary_dry_after": "Potom bude sucho.",
 	"summary_dry_unsure": "Niektoré behy modelu však ukazujú dážď alebo sneh.",
 	"summary_frost": "Od {time} mráz, až {min}.",
 	"summary_gusts": "Nárazy vetra do {gust} okolo {time}.",
@@ -487,8 +489,10 @@
 			}
 		}
 	],
-	"summary_rain_now": "Prší do {until}, potom bude sucho.",
-	"summary_rain_rest": "Do {from} sucho, potom bude pršať až do konca dňa.",
+	"summary_rain_likely": "Dážď pravdepodobne do {until}.",
+	"summary_rain_maybe": "Od {from} do {until} môže trochu pršať.",
+	"summary_rain_now": "Prší do {until}.",
+	"summary_rain_rest": "Do {from} sucho, potom bude pršať.",
 	"summary_snow_all": "Bude snežiť počas nasledujúcich 24 hodín.",
 	"summary_snow_later": [
 		{
@@ -501,8 +505,10 @@
 			}
 		}
 	],
-	"summary_snow_now": "Sneží do {until}, potom bude sucho.",
-	"summary_snow_rest": "Do {from} sucho, potom bude snežiť až do konca dňa.",
+	"summary_snow_likely": "Sneh pravdepodobne do {until}.",
+	"summary_snow_maybe": "Od {from} do {until} môže trochu snežiť.",
+	"summary_snow_now": "Sneží do {until}.",
+	"summary_snow_rest": "Do {from} sucho, potom bude snežiť.",
 	"summary_thunder_all": "Búrky počas nasledujúcich 24 hodín.",
 	"summary_thunder_later": [
 		{
@@ -515,8 +521,10 @@
 			}
 		}
 	],
-	"summary_thunder_now": "Búrky do {until}, potom sucho.",
-	"summary_thunder_rest": "Do {from} sucho, potom až do konca dňa búrky.",
+	"summary_thunder_likely": "Búrky pravdepodobne do {until}.",
+	"summary_thunder_maybe": "Od {from} do {until} sú možné búrky.",
+	"summary_thunder_now": "Búrky do {until}.",
+	"summary_thunder_rest": "Do {from} sucho, potom búrky.",
 	"summary_timing_unsure": "Čas je zatiaľ neistý.",
 	"sunrise": "Východ slnka",
 	"sunrise_at": "Východ slnka o {time}.",
@@ -565,6 +573,7 @@
 	"tomorrow_colder": "Chladnejšie ako dnes, najviac {max}.",
 	"tomorrow_detail": "Najnižšia {min} · pravdepodobnosť dažďa {chance}",
 	"tomorrow_dry": "Cez deň sucho.",
+	"tomorrow_maybe": "Nemusí zostať sucho.",
 	"tomorrow_question": "A čo zajtra?",
 	"tomorrow_rain_from": "Dážď pravdepodobne od {from}.",
 	"tomorrow_rain_window": "Dážď pravdepodobne od {from} do {until}.",
@@ -602,6 +611,7 @@
 	"umbrella_all_day": "Áno, celý deň.",
 	"umbrella_from": "Áno, od {from} do {until}.",
 	"umbrella_from_on": "Áno, od {from}.",
+	"umbrella_maybe": "Možno, pre istotu.",
 	"umbrella_mixed_all_day": "Áno, dážď so snehom celý deň.",
 	"umbrella_mixed_from": "Áno, dážď so snehom od {from} do {until}.",
 	"umbrella_mixed_from_on": "Áno, dážď so snehom od {from}.",
@@ -692,7 +702,7 @@
 	"wall_size_s": "Malý",
 	"wall_size_m": "Stredný",
 	"wall_size_l": "Veľký",
-	"wall_customize_note": "Uložené v adrese tejto stránky: pridaj si ju na tomto zariadení do záložiek alebo na plochu.",
+	"wall_customize_note": "Uložené na tomto zariadení aj v adrese tejto stránky, takže to zachová aj záložka alebo zdieľaný odkaz.",
 	"wall_preview_note": "Obrazovka za panelom ukazuje tvoje zmeny hneď. Uložiť ich ponechá, Zrušiť vráti obrazovku späť.",
 	"wall_rain_from": "Dážď pravdepodobne od {time}.",
 	"wall_dry_from": "Sucho asi od {time}.",

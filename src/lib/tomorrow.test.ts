@@ -66,6 +66,15 @@ describe('tomorrowOutlook', () => {
 		expect(storm?.condition).toBe('thunder');
 	});
 
+	it('does not promise a dry day when an icon shows rain', () => {
+		const drizzle = hours().map((h) =>
+			h.time === '2026-11-11T14:00' ? { ...h, condition: 'drizzle' as const } : h
+		);
+		const outlook = tomorrowOutlook(days(7, 7), drizzle);
+		expect(outlook?.fall).toEqual({ key: 'maybe' });
+		expect(outlook?.condition).toBe('drizzle');
+	});
+
 	it('needs tomorrow in the forecast', () => {
 		expect(tomorrowOutlook([day('2026-11-10', 7)], hours())).toBeNull();
 	});

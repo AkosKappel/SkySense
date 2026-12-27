@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { Umbrella } from '@lucide/svelte';
 	import { rainAheadText } from '#lib/components/labels.js';
+	import { when } from '#lib/components/summary-text.js';
 	import type { Formatter } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { rainTurn, type NowcastStep } from '#lib/nowcast.js';
-	import { nextRain, RAIN_LIKELY, type Hour } from '#lib/weather.js';
+	import { mayRain, nextRain, RAIN_LIKELY, rainSpells, type Hour } from '#lib/weather.js';
 
 	let {
 		hours,
@@ -52,10 +53,12 @@
 	} as const;
 
 	const answer = $derived.by(() => {
-		if (!rain) return m.umbrella_no();
+		if (!rain) return rainSpells(hours).length ? m.umbrella_maybe() : m.umbrella_no();
 		const say = sentences[rain.kind];
-		const from = f.time(rain.from);
-		const until = f.time(rain.until);
+		const isToday = (time: string) => time.slice(0, 10) === hours[0].time.slice(0, 10);
+		const from = when(rain.from, isToday(rain.from), f);
+		// "from Mon 10:00 to 12:00": the day once is enough.
+		const until = when(rain.until, isToday(rain.until) || !isToday(rain.from) || !fromNow, f);
 		if (rain.startsNow && rain.openEnded) return say.allDay();
 		if (rain.openEnded) return say.fromOn({ from });
 		if (rain.startsNow && fromNow) return say.until({ until });
@@ -73,7 +76,7 @@
 	});
 	// When the rain starts or stops in the next two hours, to the quarter hour where that is native.
 	const turn = $derived.by(() => {
-		const wetHour = (hours[0]?.rainChance ?? 0) >= RAIN_LIKELY;
+		const wetHour = hours.length > 0 && mayRain(hours[0]);
 		const found = nowcast && now ? rainTurn(nowcast, now, wetHour) : null;
 		if (!found) return null;
 		const snow = hours.find((h) => h.time === `${found.at.slice(0, 13)}:00`)?.condition === 'snow';

@@ -6,7 +6,7 @@ import type { Formatter } from '#lib/format.js';
 import type { RainAhead } from '#lib/nowcast.js';
 import type { Outlook } from '#lib/tomorrow.js';
 import type { Extra, Layer } from '#lib/wear.js';
-import type { Condition } from '#lib/weather.js';
+import { rainSpells, type Condition, type Hour } from '#lib/weather.js';
 
 export function conditionLabel(condition: Condition, isDay = true): string {
 	switch (condition) {
@@ -54,6 +54,7 @@ export function tomorrowText(outlook: Outlook, f: Formatter): string {
 	]({ max });
 	const fall = outlook.fall;
 	if (fall.key === 'dry') return `${temp} ${m.tomorrow_dry()}`;
+	if (fall.key === 'maybe') return `${temp} ${m.tomorrow_maybe()}`;
 	if (fall.key === 'from') {
 		const from = {
 			rain: m.tomorrow_rain_from,
@@ -68,6 +69,13 @@ export function tomorrowText(outlook: Outlook, f: Formatter): string {
 		thunder: m.tomorrow_thunder_window
 	};
 	return `${temp} ${window[fall.kind]({ from: f.time(fall.from), until: f.time(fall.until) })}`;
+}
+
+/** The umbrella answer for the next 24 hours in a line (the embed card and the wall). */
+export function umbrellaText(hours: Hour[]): string {
+	const spells = rainSpells(hours);
+	if (spells.some((spell) => spell.likely)) return m.embed_umbrella_yes();
+	return spells.length ? m.embed_umbrella_maybe() : m.embed_umbrella_no();
 }
 
 /** When rain starts or stops (M-02, F-32): to the quarter hour where a model runs at that step. */

@@ -166,6 +166,7 @@
 	"edit": "Bearbeiten",
 	"embed_open": "Ganze Vorhersage auf SkySense",
 	"embed_umbrella_no": "In den nächsten 24 Stunden kein Schirm nötig.",
+	"embed_umbrella_maybe": "Halte für alle Fälle einen Schirm bereit.",
 	"embed_umbrella_yes": "In den nächsten 24 Stunden einen Schirm mitnehmen.",
 	"error_generic_title": "Etwas ist schiefgelaufen.",
 	"error_not_found_body": "Prüfe den Link oder suche den Ort noch einmal.",
@@ -466,6 +467,7 @@
 	"sky_cloudy_tonight": "Wolken verdecken heute Nacht wahrscheinlich den Himmel.",
 	"snow_depth": "Schneehöhe",
 	"summary_dry": "Trocken in den nächsten 24 Stunden.",
+	"summary_dry_after": "Danach trocken.",
 	"summary_dry_unsure": "Einige Modellläufe zeigen allerdings Regen oder Schnee.",
 	"summary_frost": "Frost ab {time}, bis {min}.",
 	"summary_gusts": "Böen bis {gust} gegen {time}.",
@@ -482,8 +484,10 @@
 			}
 		}
 	],
-	"summary_rain_now": "Regen bis {until}, dann trocken.",
-	"summary_rain_rest": "Trocken bis {from}, danach Regen für den Rest des Tages.",
+	"summary_rain_likely": "Regen wahrscheinlich bis {until}.",
+	"summary_rain_maybe": "Etwas Regen möglich von {from} bis {until}.",
+	"summary_rain_now": "Regen bis {until}.",
+	"summary_rain_rest": "Trocken bis {from}, danach Regen.",
 	"summary_snow_all": "Schnee in den nächsten 24 Stunden.",
 	"summary_snow_later": [
 		{
@@ -495,8 +499,10 @@
 			}
 		}
 	],
-	"summary_snow_now": "Schnee bis {until}, dann trocken.",
-	"summary_snow_rest": "Trocken bis {from}, danach Schnee für den Rest des Tages.",
+	"summary_snow_likely": "Schnee wahrscheinlich bis {until}.",
+	"summary_snow_maybe": "Etwas Schnee möglich von {from} bis {until}.",
+	"summary_snow_now": "Schnee bis {until}.",
+	"summary_snow_rest": "Trocken bis {from}, danach Schnee.",
 	"summary_thunder_all": "Gewitter in den nächsten 24 Stunden.",
 	"summary_thunder_later": [
 		{
@@ -508,8 +514,10 @@
 			}
 		}
 	],
-	"summary_thunder_now": "Gewitter bis {until}, dann trocken.",
-	"summary_thunder_rest": "Trocken bis {from}, danach Gewitter für den Rest des Tages.",
+	"summary_thunder_likely": "Gewitter wahrscheinlich bis {until}.",
+	"summary_thunder_maybe": "Gewitter möglich von {from} bis {until}.",
+	"summary_thunder_now": "Gewitter bis {until}.",
+	"summary_thunder_rest": "Trocken bis {from}, danach Gewitter.",
 	"summary_timing_unsure": "Der Zeitpunkt ist unsicher.",
 	"sunrise": "Sonnenaufgang",
 	"sunrise_at": "Sonnenaufgang um {time}.",
@@ -558,6 +566,7 @@
 	"tomorrow_colder": "Kälter als heute, bis {max}.",
 	"tomorrow_detail": "Tiefstwert {min} · Regenwahrscheinlichkeit {chance}",
 	"tomorrow_dry": "Tagsüber trocken.",
+	"tomorrow_maybe": "Es bleibt vielleicht nicht trocken.",
 	"tomorrow_question": "Und morgen?",
 	"tomorrow_rain_from": "Regen wahrscheinlich ab {from}.",
 	"tomorrow_rain_window": "Regen wahrscheinlich von {from} bis {until}.",
@@ -591,6 +600,7 @@
 	"umbrella_all_day": "Ja, den ganzen Tag.",
 	"umbrella_from": "Ja, von {from} bis {until}.",
 	"umbrella_from_on": "Ja, ab {from}.",
+	"umbrella_maybe": "Vielleicht, für alle Fälle.",
 	"umbrella_mixed_all_day": "Ja, Regen und Schnee den ganzen Tag.",
 	"umbrella_mixed_from": "Ja, Regen und Schnee von {from} bis {until}.",
 	"umbrella_mixed_from_on": "Ja, Regen und Schnee ab {from}.",
@@ -681,7 +691,7 @@
 	"wall_size_s": "Klein",
 	"wall_size_m": "Mittel",
 	"wall_size_l": "Groß",
-	"wall_customize_note": "In der Adresse dieser Seite gespeichert: Setz ein Lesezeichen oder leg sie auf diesem Gerät auf den Startbildschirm.",
+	"wall_customize_note": "Auf diesem Gerät und in der Adresse dieser Seite gespeichert, also auch in einem Lesezeichen oder geteilten Link.",
 	"wall_preview_note": "Der Bildschirm dahinter zeigt deine Änderungen sofort. Speichern behält sie, Abbrechen stellt den Bildschirm wieder her.",
 	"wall_rain_from": "Regen wahrscheinlich ab {time}.",
 	"wall_dry_from": "Trocken ab etwa {time}.",

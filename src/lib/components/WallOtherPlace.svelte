@@ -2,11 +2,11 @@
 	import { Umbrella } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import WeatherIcon from '#lib/components/WeatherIcon.svelte';
-	import { conditionLabel } from '#lib/components/labels.js';
+	import { conditionLabel, umbrellaText } from '#lib/components/labels.js';
 	import type { Formatter } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { placeNow, upcoming, type OtherPlace } from '#lib/wall.js';
-	import { formatCoordinates, nextRain, type Forecast } from '#lib/weather.js';
+	import { formatCoordinates, type Forecast } from '#lib/weather.js';
 
 	// A second place on the wall (F-32): home and where family lives, side by side. It fetches its
 	// own forecast and refreshes with the wall; a failed refresh keeps the last one.
@@ -59,7 +59,7 @@
 			</p>
 			<p class="mt-1 flex items-center gap-1.5 text-sm text-ink-muted">
 				<Umbrella size={14} aria-hidden="true" />
-				{nextRain(hours, 24) ? m.embed_umbrella_yes() : m.embed_umbrella_no()}
+				{umbrellaText(hours)}
 			</p>
 		</div>
 	{:else}

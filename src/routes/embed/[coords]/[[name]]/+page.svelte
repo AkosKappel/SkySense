@@ -3,12 +3,12 @@
 	import { resolve } from '$app/paths';
 	import SummaryLine from '#lib/components/SummaryLine.svelte';
 	import WeatherIcon from '#lib/components/WeatherIcon.svelte';
-	import { conditionLabel } from '#lib/components/labels.js';
+	import { conditionLabel, umbrellaText } from '#lib/components/labels.js';
 	import { formatter } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { summarize } from '#lib/summary.js';
-	import { formatCoordinates, nextRain } from '#lib/weather.js';
+	import { formatCoordinates } from '#lib/weather.js';
 	import type { PageProps } from './$types';
 
 	// A small card for other sites' iframes (X-12): now, the summary and the umbrella answer, with
@@ -19,7 +19,6 @@
 	const forecast = $derived(data.forecast);
 	const now = $derived(forecast.current);
 	const name = $derived(data.name ?? m.unnamed_place());
-	const rain = $derived(nextRain(forecast.hours, 24));
 </script>
 
 <svelte:head>
@@ -42,7 +41,7 @@
 		</div>
 		<p class="mt-2 flex items-center gap-1.5 text-sm text-ink-muted">
 			<Umbrella size={14} aria-hidden="true" />
-			{rain ? m.embed_umbrella_yes() : m.embed_umbrella_no()}
+			{umbrellaText(forecast.hours)}
 		</p>
 		<p class="mt-3 flex flex-wrap justify-between gap-x-3 text-xs text-ink-muted">
 			<a

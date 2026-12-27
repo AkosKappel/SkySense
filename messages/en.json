@@ -166,6 +166,7 @@
 	"edit": "Edit",
 	"embed_open": "Full forecast on SkySense",
 	"embed_umbrella_no": "No umbrella needed in the next 24 hours.",
+	"embed_umbrella_maybe": "Keep an umbrella handy, just in case.",
 	"embed_umbrella_yes": "Take an umbrella in the next 24 hours.",
 	"error_generic_title": "Something went wrong.",
 	"error_not_found_body": "Check the link, or search for the place again.",
@@ -466,6 +467,7 @@
 	"sky_cloudy_tonight": "Clouds will likely hide the sky tonight.",
 	"snow_depth": "Snow on the ground",
 	"summary_dry": "Dry for the next 24 hours.",
+	"summary_dry_after": "Dry after that.",
 	"summary_dry_unsure": "Some model runs do show rain or snow, though.",
 	"summary_frost": "Frost from {time}, down to {min}.",
 	"summary_gusts": "Gusts up to {gust} around {time}.",
@@ -482,8 +484,10 @@
 			}
 		}
 	],
-	"summary_rain_now": "Rain until {until}, then dry.",
-	"summary_rain_rest": "Dry until {from}, then rain for the rest of the day.",
+	"summary_rain_likely": "Rain likely until {until}.",
+	"summary_rain_maybe": "Some rain possible from {from} to {until}.",
+	"summary_rain_now": "Rain until {until}.",
+	"summary_rain_rest": "Dry until {from}, then rain.",
 	"summary_snow_all": "Snow for the next 24 hours.",
 	"summary_snow_later": [
 		{
@@ -495,8 +499,10 @@
 			}
 		}
 	],
-	"summary_snow_now": "Snow until {until}, then dry.",
-	"summary_snow_rest": "Dry until {from}, then snow for the rest of the day.",
+	"summary_snow_likely": "Snow likely until {until}.",
+	"summary_snow_maybe": "Some snow possible from {from} to {until}.",
+	"summary_snow_now": "Snow until {until}.",
+	"summary_snow_rest": "Dry until {from}, then snow.",
 	"summary_thunder_all": "Thunderstorms for the next 24 hours.",
 	"summary_thunder_later": [
 		{
@@ -508,8 +514,10 @@
 			}
 		}
 	],
-	"summary_thunder_now": "Thunderstorms until {until}, then dry.",
-	"summary_thunder_rest": "Dry until {from}, then thunderstorms for the rest of the day.",
+	"summary_thunder_likely": "Thunderstorms likely until {until}.",
+	"summary_thunder_maybe": "Thunderstorms possible from {from} to {until}.",
+	"summary_thunder_now": "Thunderstorms until {until}.",
+	"summary_thunder_rest": "Dry until {from}, then thunderstorms.",
 	"summary_timing_unsure": "The timing is uncertain.",
 	"sunrise": "Sunrise",
 	"sunrise_at": "Sunrise at {time}.",
@@ -558,6 +566,7 @@
 	"tomorrow_colder": "Colder than today, up to {max}.",
 	"tomorrow_detail": "Low {min} · {chance} chance of rain",
 	"tomorrow_dry": "Dry during the day.",
+	"tomorrow_maybe": "It may not stay dry.",
 	"tomorrow_question": "What about tomorrow?",
 	"tomorrow_rain_from": "Rain likely from {from}.",
 	"tomorrow_rain_window": "Rain likely from {from} to {until}.",
@@ -591,6 +600,7 @@
 	"umbrella_all_day": "Yes, all day.",
 	"umbrella_from": "Yes, from {from} to {until}.",
 	"umbrella_from_on": "Yes, from {from} on.",
+	"umbrella_maybe": "Perhaps, just in case.",
 	"umbrella_mixed_all_day": "Yes, rain and snow all day.",
 	"umbrella_mixed_from": "Yes, rain and snow from {from} to {until}.",
 	"umbrella_mixed_from_on": "Yes, rain and snow from {from} on.",
@@ -681,7 +691,7 @@
 	"wall_size_s": "Small",
 	"wall_size_m": "Medium",
 	"wall_size_l": "Large",
-	"wall_customize_note": "Saved in this page's address: bookmark it, or add it to the home screen, on this device.",
+	"wall_customize_note": "Saved on this device and in this page's address, so a bookmark or a shared link keeps it too.",
 	"wall_preview_note": "The screen behind shows your changes as you make them. Save keeps them; Cancel puts the screen back.",
 	"wall_rain_from": "Rain likely from {time}.",
 	"wall_dry_from": "Dry from about {time}.",

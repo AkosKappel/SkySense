@@ -23,7 +23,13 @@
 	import WallOtherPlace from '#lib/components/WallOtherPlace.svelte';
 	import { warningTitle } from '#lib/components/WarningNotice.svelte';
 	import WeatherIcon from '#lib/components/WeatherIcon.svelte';
-	import { conditionLabel, rainAheadText, tomorrowText, wearText } from '#lib/components/labels.js';
+	import {
+		conditionLabel,
+		rainAheadText,
+		tomorrowText,
+		umbrellaText,
+		wearText
+	} from '#lib/components/labels.js';
 	import { comfortShift } from '#lib/activities.js';
 	import { commuteCheck } from '#lib/commute.js';
 	import { rainAhead } from '#lib/nowcast.js';
@@ -41,11 +47,11 @@
 		isEvening,
 		placeNow,
 		upcoming,
-		wallLayout,
+		chosenLayout,
 		type WallBlock,
 		type WallLayout
 	} from '#lib/wall.js';
-	import { formatCoordinates, nextRain, type Forecast } from '#lib/weather.js';
+	import { formatCoordinates, type Forecast } from '#lib/weather.js';
 	import type { PageProps } from './$types';
 
 	// A page for a tablet or an old phone left on all day (F-25): big clock and now, the next
@@ -66,17 +72,18 @@
 	const name = $derived(data.name ?? m.unnamed_place());
 	const local = $derived(placeNow(forecast.utcOffsetSeconds, clock));
 	const hours = $derived(upcoming(forecast.hours, local));
-	// Without a fresh reading, the forecast for this hour stands in for "now".
-	const now = $derived(
-		clock - Date.parse(forecast.fetchedAt) < HOUR_MS
-			? forecast.current
-			: (hours[0] ?? forecast.current)
-	);
+	// Once the reading's hour is over, the forecast for this hour stands in for "now", as in the
+	// sentence and the strip; a recent reading still lends what an hour lacks (humidity).
+	const now = $derived.by(() => {
+		const { current } = forecast;
+		const hour = hours[0];
+		if (!hour || current.time.slice(0, 13) === hour.time.slice(0, 13)) return current;
+		return clock - Date.parse(forecast.fetchedAt) < HOUR_MS ? { ...current, ...hour } : hour;
+	});
 	const today = $derived(forecast.days.find((d) => local.startsWith(d.date)) ?? forecast.days[0]);
 	const sky = $derived(skyKind(now, today));
 	// The sky follows the clock, so dawn and dusk come on over the wall gradually.
 	const paint = $derived(skyPaint({ ...now, time: local }, today));
-	const rain = $derived(nextRain(hours, 24));
 	const everySecond = $derived(hours.slice(0, 13).filter((_, i) => i % 2 === 0));
 	// From the place's sunset to its sunrise; in polar night or midnight sun, the hour's own flag.
 	const night = $derived(
@@ -87,7 +94,7 @@
 	// What this screen shows (F-31), from its address, or the unsaved choice while it is being
 	// customized; the big column only when both have blocks.
 	let preview = $state<WallLayout | null>(null);
-	const saved = $derived(wallLayout(page.url.searchParams));
+	const saved = $derived(chosenLayout(page.url.searchParams, data.savedWall));
 	const layout = $derived(preview ?? saved);
 	let innerWidth = $state(0);
 	let innerHeight = $state(0);
@@ -105,7 +112,14 @@
 		night && layout.night === 'clock' ? ['clock', 'date'] : layout.blocks
 	);
 	const shows = (block: WallBlock) => blocks.includes(block);
-	const also = $derived(night && layout.night === 'clock' ? null : layout.also);
+	// The saved second place may be the very place this wall shows.
+	const also = $derived(
+		(night && layout.night === 'clock') ||
+			(layout.also &&
+				formatCoordinates(layout.also.coordinates) === formatCoordinates(data.coordinates))
+			? null
+			: layout.also
+	);
 	const hero = $derived(blocks.some((b) => heroBlocks.includes(b)));
 	const side = $derived(blocks.some((b) => !heroBlocks.includes(b)) || also !== null);
 	// Zoom scales lengths inside the page too, so its full height is divided back out below.
@@ -297,7 +311,7 @@
 			{#if shows('umbrella')}
 				<p class="flex items-center gap-2 text-lg text-ink-muted">
 					<Umbrella size={20} aria-hidden="true" />
-					{rain ? m.embed_umbrella_yes() : m.embed_umbrella_no()}
+					{umbrellaText(hours)}
 				</p>
 			{/if}
 			{#if shows('wear') && wear}

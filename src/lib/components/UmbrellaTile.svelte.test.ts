@@ -27,6 +27,12 @@ describe('UmbrellaTile', () => {
 		await expect.element(screen.getByText('No, it should stay dry.')).toBeVisible();
 	});
 
+	it('says perhaps when an icon shows rain at a low chance', async () => {
+		const trace = hours([0, 0, 5]).map((h, i) => (i ? h : { ...h, condition: 'rain' as const }));
+		const screen = await render(UmbrellaTile, { hours: trace, f });
+		await expect.element(screen.getByText('Perhaps, just in case.')).toBeVisible();
+	});
+
 	it('says when rain goes on past the hours shown', async () => {
 		const screen = await render(UmbrellaTile, {
 			hours: hours([10, 10, 70, 80]),

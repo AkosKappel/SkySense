@@ -10,7 +10,9 @@
 		otherValue,
 		wallBlocks,
 		wallPresets,
+		WALL_COOKIE,
 		wallLayout,
+		wallQuery,
 		wallSizes,
 		type WallBlock,
 		type WallLayout
@@ -42,6 +44,13 @@
 			return;
 		}
 		preview = wallLayout(new URLSearchParams([...data] as [string, string][]));
+	}
+
+	/** Remembers the layout on this device, so the plain wall link opens it too. */
+	function keep() {
+		const chosen = wallLayout(new URLSearchParams([...new FormData(form)] as [string, string][]));
+		const value = encodeURIComponent(wallQuery(chosen));
+		document.cookie = `${WALL_COOKIE}=${value}; path=/; max-age=31536000; samesite=lax`;
 	}
 
 	$effect(() => {
@@ -151,6 +160,7 @@
 		oninput={update}
 		onsubmit={() => {
 			saving = true;
+			keep();
 			dialog?.close();
 		}}
 	>

@@ -21,8 +21,8 @@ export function burnInShift(hour: number): { x: number; y: number } {
 }
 
 /**
- * What a wall shows (F-31), from its address: `?show=clock&show=now&size=l`. The address is the
- * setting, so each screen keeps its own as a bookmark and a layout can be sent to another device.
+ * What a wall shows (F-31), from its address: `?show=clock&show=now&size=l`, so a layout can be
+ * bookmarked or sent to another device. A cookie keeps the last saved one for the plain address.
  * The blocks keep this order; the first three form the big column in landscape.
  */
 export const wallBlocks = [
@@ -75,6 +75,18 @@ function parseOther(value: string | null): OtherPlace | null {
 					.trim()
 					.slice(0, 80);
 	return { coordinates, name };
+}
+
+/** The last saved layout on this device, for an address that names none (the plain wall link). */
+export const WALL_COOKIE = 'skysense_wall';
+
+/** What the address asks for, else the layout saved on this device, else the standard wall. */
+export function chosenLayout(
+	params: Pick<URLSearchParams, 'get' | 'getAll' | 'has'>,
+	saved: string | undefined
+): WallLayout {
+	const asked = ['show', 'size', 'night', 'also'].some((key) => params.has(key));
+	return wallLayout(asked ? params : new URLSearchParams(saved));
 }
 
 export function wallLayout(params: Pick<URLSearchParams, 'get' | 'getAll'>): WallLayout {

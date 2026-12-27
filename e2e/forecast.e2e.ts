@@ -34,7 +34,7 @@ test('finds a place and shows its forecast', async ({ page }) => {
 		page.getByRole('heading', { level: 1, name: 'Weather in Bratislava' })
 	).toBeAttached();
 	await expect(page.getByText('6°', { exact: true }).first()).toBeVisible();
-	await expect(page.getByText('Rain until 16:00, then dry.')).toBeVisible();
+	await expect(page.getByText('Rain until 16:00. Dry after that.')).toBeVisible();
 	await expect(page.getByText('Do I need an umbrella?')).toBeVisible();
 	// The darkness tile loads when scrolled near, like the climate tiles placeReady waits for.
 	await placeReady(page);
@@ -231,7 +231,7 @@ test('compares weather models behind a link', async ({ page }) => {
 	await expect(page.getByRole('term').filter({ hasText: 'Météo-France' })).toBeVisible();
 	await expectAccessible(page);
 	await page.getByRole('link', { name: 'Back to the forecast' }).click();
-	await expect(page.getByText('Rain until 16:00, then dry.')).toBeVisible();
+	await expect(page.getByText('Rain until 16:00. Dry after that.')).toBeVisible();
 });
 
 test('compares today with the climate and past years', async ({ page }) => {
@@ -294,11 +294,11 @@ test('installs and shows a place opened before when offline', async ({ page, con
 	await page.evaluate(() => navigator.serviceWorker.ready);
 	// The first load happened before the worker took over; this one goes through it and is kept.
 	await page.reload();
-	await expect(page.getByText('Rain until 16:00, then dry.')).toBeVisible();
+	await expect(page.getByText('Rain until 16:00. Dry after that.')).toBeVisible();
 
 	await context.setOffline(true);
 	await page.reload();
-	await expect(page.getByText('Rain until 16:00, then dry.')).toBeVisible();
+	await expect(page.getByText('Rain until 16:00. Dry after that.')).toBeVisible();
 	await expect(page.getByRole('status').filter({ hasText: "You're offline." })).toBeVisible();
 	await context.setOffline(false);
 });
@@ -603,7 +603,7 @@ test('says what tomorrow brings next to today', async ({ page }) => {
 	await page.goto('/p/48.15,17.11/Bratislava');
 	const tomorrow = page.locator('section', { hasText: 'What about tomorrow?' });
 	await expect(
-		tomorrow.getByText('About as warm as today, up to 6°. Dry during the day.')
+		tomorrow.getByText('About as warm as today, up to 6°. It may not stay dry.')
 	).toBeVisible();
 	await expect(tomorrow.getByText(/Low 3° · 23% chance of rain/)).toBeVisible();
 });
@@ -944,13 +944,35 @@ test('the wall display shows what its address asks for, set up from its panel', 
 	await expect(page.getByText('Tuesday 10 November')).toBeVisible();
 });
 
+test('the plain wall link keeps the layout saved on this device', async ({ page }) => {
+	await page.clock.install({ time: new Date('2026-11-10T09:20:00Z') });
+	await page.goto('/wall/48.15,17.11/Bratislava');
+	await page.mouse.move(200, 200);
+	await page.getByRole('button', { name: 'Customize this screen' }).click();
+	const panel = page.getByRole('dialog', { name: 'Customize this screen' });
+	await panel.getByText('Large', { exact: true }).click();
+	await panel.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(/size=l/);
+
+	// From the place page, and opened anew.
+	await page.getByRole('link', { name: 'Bratislava' }).click();
+	await page.getByRole('link', { name: 'Wall display' }).click();
+	await expect(page).toHaveURL(/\/wall\/[^?]+$/);
+	await expect(page.locator('main')).toHaveCSS('zoom', '1.25');
+	await page.goto('/wall/48.15,17.11/Bratislava');
+	await expect(page.locator('main')).toHaveCSS('zoom', '1.25');
+	// An address with its own layout still wins.
+	await page.goto('/wall/48.15,17.11/Bratislava?size=s');
+	await expect(page.locator('main')).toHaveCSS('zoom', '0.8');
+});
+
 test("the wall display's sentence turns to tomorrow after sunset", async ({ page }) => {
 	// 19:00 in Bratislava, after the 16:19 sunset.
 	await page.clock.install({ time: new Date('2026-11-10T18:00:00Z') });
 	await page.goto('/wall/48.15,17.11/Bratislava');
 	await expect(page.getByText('What about tomorrow?')).toBeVisible();
 	await expect(
-		page.getByText('About as warm as today, up to 6°. Dry during the day.')
+		page.getByText('About as warm as today, up to 6°. It may not stay dry.')
 	).toBeVisible();
 });
 

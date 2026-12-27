@@ -3,6 +3,7 @@ import {
 	conditionOf,
 	formatCoordinates,
 	nextRain,
+	rainSpells,
 	parseCoordinates,
 	solarYield,
 	stormRisk,
@@ -27,7 +28,7 @@ const hour = (time: string, rainChance: number): Hour => ({
 const day = (chances: number[], conditions: Condition[] = []) =>
 	chances.map((chance, i) => ({
 		...hour(`2026-11-10T${String(8 + i).padStart(2, '0')}:00`, chance),
-		condition: conditions[i] ?? 'rain'
+		condition: conditions[i] ?? 'cloudy'
 	}));
 
 describe('conditionOf', () => {
@@ -54,6 +55,7 @@ describe('nextRain', () => {
 			until: '2026-11-10T12:00',
 			startsNow: false,
 			openEnded: false,
+			likely: true,
 			kind: 'rain'
 		});
 	});
@@ -64,6 +66,7 @@ describe('nextRain', () => {
 			until: '2026-11-10T10:00',
 			startsNow: true,
 			openEnded: false,
+			likely: true,
 			kind: 'rain'
 		});
 	});
@@ -90,6 +93,20 @@ describe('nextRain', () => {
 
 	it('only looks ahead the given number of hours', () => {
 		expect(nextRain(day([0, 0, 0, 90]), 3)).toBeNull();
+	});
+});
+
+describe('rainSpells', () => {
+	it('counts hours whose icon shows rain though the chance is low', () => {
+		const spells = rainSpells(day([0, 0, 5, 60], ['rain', 'drizzle', 'cloudy', 'cloudy']));
+		expect(spells).toMatchObject([
+			{ from: '2026-11-10T08:00', until: '2026-11-10T10:00', startsNow: true, likely: false },
+			{ from: '2026-11-10T11:00', likely: true }
+		]);
+	});
+
+	it('is empty when every hour is dry', () => {
+		expect(rainSpells(day([0, 49]))).toEqual([]);
 	});
 });
 

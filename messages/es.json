@@ -166,6 +166,7 @@
 	"edit": "Editar",
 	"embed_open": "Pronóstico completo en SkySense",
 	"embed_umbrella_no": "No hace falta paraguas en las próximas 24 horas.",
+	"embed_umbrella_maybe": "Ten un paraguas a mano, por si acaso.",
 	"embed_umbrella_yes": "Lleva paraguas en las próximas 24 horas.",
 	"error_generic_title": "Algo ha salido mal.",
 	"error_not_found_body": "Revisa el enlace o vuelve a buscar el lugar.",
@@ -466,6 +467,7 @@
 	"sky_cloudy_tonight": "Las nubes probablemente taparán el cielo esta noche.",
 	"snow_depth": "Nieve en el suelo",
 	"summary_dry": "Seco durante las próximas 24 horas.",
+	"summary_dry_after": "Después, seco.",
 	"summary_dry_unsure": "Aunque algunas ejecuciones del modelo muestran lluvia o nieve.",
 	"summary_frost": "Helada desde las {time}, hasta {min}.",
 	"summary_gusts": "Rachas de hasta {gust} hacia las {time}.",
@@ -482,8 +484,10 @@
 			}
 		}
 	],
-	"summary_rain_now": "Lluvia hasta las {until}, luego seco.",
-	"summary_rain_rest": "Seco hasta las {from}, luego lluvia el resto del día.",
+	"summary_rain_likely": "Lluvia probable hasta las {until}.",
+	"summary_rain_maybe": "Puede llover algo de {from} a {until}.",
+	"summary_rain_now": "Lluvia hasta las {until}.",
+	"summary_rain_rest": "Seco hasta las {from}, luego lluvia.",
 	"summary_snow_all": "Nieve durante las próximas 24 horas.",
 	"summary_snow_later": [
 		{
@@ -495,8 +499,10 @@
 			}
 		}
 	],
-	"summary_snow_now": "Nieve hasta las {until}, luego seco.",
-	"summary_snow_rest": "Seco hasta las {from}, luego nieve el resto del día.",
+	"summary_snow_likely": "Nieve probable hasta las {until}.",
+	"summary_snow_maybe": "Puede nevar algo de {from} a {until}.",
+	"summary_snow_now": "Nieve hasta las {until}.",
+	"summary_snow_rest": "Seco hasta las {from}, luego nieve.",
 	"summary_thunder_all": "Tormentas durante las próximas 24 horas.",
 	"summary_thunder_later": [
 		{
@@ -508,8 +514,10 @@
 			}
 		}
 	],
-	"summary_thunder_now": "Tormentas hasta las {until}, luego seco.",
-	"summary_thunder_rest": "Seco hasta las {from}, luego tormentas el resto del día.",
+	"summary_thunder_likely": "Tormentas probables hasta las {until}.",
+	"summary_thunder_maybe": "Posibles tormentas de {from} a {until}.",
+	"summary_thunder_now": "Tormentas hasta las {until}.",
+	"summary_thunder_rest": "Seco hasta las {from}, luego tormentas.",
 	"summary_timing_unsure": "La hora aún es incierta.",
 	"sunrise": "Amanecer",
 	"sunrise_at": "Amanece a las {time}.",
@@ -558,6 +566,7 @@
 	"tomorrow_colder": "Más frío que hoy, hasta {max}.",
 	"tomorrow_detail": "Mínima {min} · {chance} de probabilidad de lluvia",
 	"tomorrow_dry": "Seco durante el día.",
+	"tomorrow_maybe": "Puede que no se mantenga seco.",
 	"tomorrow_question": "¿Y mañana?",
 	"tomorrow_rain_from": "Probable lluvia desde las {from}.",
 	"tomorrow_rain_window": "Probable lluvia de {from} a {until}.",
@@ -591,6 +600,7 @@
 	"umbrella_all_day": "Sí, todo el día.",
 	"umbrella_from": "Sí, de {from} a {until}.",
 	"umbrella_from_on": "Sí, a partir de las {from}.",
+	"umbrella_maybe": "Quizá, por si acaso.",
 	"umbrella_mixed_all_day": "Sí, lluvia y nieve todo el día.",
 	"umbrella_mixed_from": "Sí, lluvia y nieve de {from} a {until}.",
 	"umbrella_mixed_from_on": "Sí, lluvia y nieve a partir de las {from}.",
@@ -681,7 +691,7 @@
 	"wall_size_s": "Pequeño",
 	"wall_size_m": "Mediano",
 	"wall_size_l": "Grande",
-	"wall_customize_note": "Se guarda en la dirección de esta página: guárdala en marcadores o en la pantalla de inicio de este dispositivo.",
+	"wall_customize_note": "Se guarda en este dispositivo y en la dirección de esta página, así que también queda en un marcador o un enlace compartido.",
 	"wall_preview_note": "La pantalla de detrás muestra tus cambios al momento. Guardar los conserva; Cancelar deja la pantalla como estaba.",
 	"wall_rain_from": "Lluvia probable desde las {time}.",
 	"wall_dry_from": "Seco desde las {time} más o menos.",
