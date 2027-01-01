@@ -1,4 +1,5 @@
 import { json } from '@sveltejs/kit';
+import { SKYSENSE_FIXTURES } from '$app/env/private';
 import {
 	countryAt,
 	demoScenarios,
@@ -46,7 +47,8 @@ async function placeHolidays(country: Promise<string | null>, fetchFn: typeof fe
 		(async () => {
 			const code = await country;
 			if (!code) return null;
-			const now = new Date();
+			// The recordings are from November 2026, whatever the year is now.
+			const now = SKYSENSE_FIXTURES ? new Date('2026-11-10') : new Date();
 			const years = [
 				now.getUTCFullYear(),
 				...(now.getUTCMonth() === 11 ? [now.getUTCFullYear() + 1] : [])
