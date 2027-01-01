@@ -37,12 +37,16 @@
 		let cancelled = false;
 		void (async () => {
 			const [L, radar] = await Promise.all([
-				loadLeaflet(),
+				loadLeaflet().catch(() => null),
 				fetch('/api/radar')
 					.then((r) => (r.ok ? (r.json() as Promise<RadarFrames>) : null))
 					.catch(() => null)
 			]);
 			if (cancelled || !container) return;
+			if (!L) {
+				failed = true;
+				return;
+			}
 			map = L.map(container, {
 				center: [coordinates.lat, coordinates.lon],
 				zoom: startZoom(coordinates.lat) - 1,

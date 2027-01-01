@@ -179,14 +179,16 @@
 		(async () => {
 			const query = `lat=${coordinates.lat}&lon=${coordinates.lon}`;
 			const [frames, gridCells, L] = await Promise.all([
-				fetch('/api/radar').then((r) => (r.ok ? (r.json() as Promise<RadarFrames>) : null)),
-				fetch(`/api/rain-grid?${query}`).then((r) =>
-					r.ok ? (r.json() as Promise<GridCell[]>) : []
-				),
-				loadLeaflet()
+				fetch('/api/radar')
+					.then((r) => (r.ok ? (r.json() as Promise<RadarFrames>) : null))
+					.catch(() => null),
+				fetch(`/api/rain-grid?${query}`)
+					.then((r) => (r.ok ? (r.json() as Promise<GridCell[]>) : []))
+					.catch(() => []),
+				loadLeaflet().catch(() => null)
 			]);
 			if (cancelled) return;
-			if (!frames) {
+			if (!frames || !L) {
 				failed = true;
 				return;
 			}
