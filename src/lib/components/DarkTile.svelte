@@ -6,6 +6,7 @@
 	import { moon, nextPhase } from '#lib/moon.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { addDays } from '#lib/time.js';
 	import type { Forecast } from '#lib/weather.js';
 
 	// When it gets dark, the moon and tonight's sky. Loaded when scrolled near: its many lines
@@ -71,7 +72,7 @@
 	});
 
 	const meteors = $derived.by(() => {
-		const peak = meteorPeak(today.date);
+		const peak = meteorPeak(now.time);
 		if (!peak) return null;
 		const shower = {
 			quadrantids: m.shower_quadrantids,
@@ -85,8 +86,7 @@
 		}[peak.shower.id]();
 		const rate = peak.shower.rate;
 		if (peak.days === 0) return m.meteor_tonight({ shower, rate });
-		const tomorrow = forecast.days[1]?.date;
-		const clouds = tomorrow ? nightClouds(forecast.hours, tomorrow) : null;
+		const clouds = nightClouds(forecast.hours, addDays(nightOf(now.time), 1));
 		return clouds !== null && clouds >= CLOUDY_NIGHT
 			? m.meteor_tomorrow_cloudy({ shower })
 			: m.meteor_tomorrow({ shower, rate });
@@ -127,7 +127,7 @@
 			const kp = new Intl.NumberFormat(getLocale()).format(sky.aurora.kp);
 			lines.push((sky.aurora.south ? m.aurora_south : m.aurora_north)({ kp }));
 		}
-		const tonight = !!sky.planets?.length || !!sky.aurora || meteorPeak(today.date)?.days === 0;
+		const tonight = !!sky.planets?.length || !!sky.aurora || meteorPeak(now.time)?.days === 0;
 		const clouds = nightClouds(forecast.hours, nightOf(now.time));
 		if (tonight && clouds !== null && clouds >= CLOUDY_NIGHT) lines.push(m.sky_cloudy_tonight());
 		return lines;

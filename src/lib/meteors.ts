@@ -16,11 +16,15 @@ export const showers = [
 
 export type Shower = (typeof showers)[number];
 
-/** A shower that peaks tonight (`days` 0) or tomorrow night (1), for the place's date "2026-12-13". */
-export function meteorPeak(today: string): { shower: Shower; days: 0 | 1 } | null {
-	const tomorrow = addDays(today, 1);
+/**
+ * A shower that peaks tonight (`days` 0) or tomorrow night (1), for the place's time. After
+ * midnight it is still the night before's: most meteors fall in those hours.
+ */
+export function meteorPeak(now: string): { shower: Shower; days: 0 | 1 } | null {
+	const tonight = nightOf(now);
+	const tomorrow = addDays(tonight, 1);
 	for (const shower of showers) {
-		if (today.slice(5) === shower.night) return { shower, days: 0 };
+		if (tonight.slice(5) === shower.night) return { shower, days: 0 };
 		if (tomorrow.slice(5) === shower.night) return { shower, days: 1 };
 	}
 	return null;

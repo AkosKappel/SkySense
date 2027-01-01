@@ -3,13 +3,19 @@ import { meteorPeak, nightClouds, nightOf } from './meteors.js';
 
 describe('meteorPeak', () => {
 	it('names the shower that peaks tonight or tomorrow night', () => {
-		expect(meteorPeak('2026-12-13')).toMatchObject({ shower: { id: 'geminids' }, days: 0 });
-		expect(meteorPeak('2026-08-11')).toMatchObject({ shower: { id: 'perseids' }, days: 1 });
+		expect(meteorPeak('2026-12-13T21:00')).toMatchObject({ shower: { id: 'geminids' }, days: 0 });
+		expect(meteorPeak('2026-08-11T12:00')).toMatchObject({ shower: { id: 'perseids' }, days: 1 });
+	});
+
+	it('still means the same night after midnight, until the morning', () => {
+		expect(meteorPeak('2026-12-14T01:00')).toMatchObject({ shower: { id: 'geminids' }, days: 0 });
+		expect(meteorPeak('2026-12-13T01:00')).toMatchObject({ shower: { id: 'geminids' }, days: 1 });
+		expect(meteorPeak('2026-12-14T06:00')).toBeNull();
 	});
 
 	it('is quiet on other nights', () => {
-		expect(meteorPeak('2026-11-10')).toBeNull();
-		expect(meteorPeak('2026-12-15')).toBeNull();
+		expect(meteorPeak('2026-11-10T12:00')).toBeNull();
+		expect(meteorPeak('2026-12-15T12:00')).toBeNull();
 	});
 });
 
