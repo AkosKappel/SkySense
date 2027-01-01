@@ -3,7 +3,7 @@ import { sequence, type Handle, type HandleServerError } from '@sveltejs/kit/hoo
 import { SKYSENSE_FIXTURES } from '$app/env/private';
 import { getTextDirection } from '#lib/paraglide/runtime.js';
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
-import { rateLimiter } from '#lib/server/rate-limit.js';
+import { apiLimiter } from '#lib/server/rate-limit.js';
 import { readTheme, THEME_COOKIE } from '#lib/theme.js';
 
 const handleParaglide: Handle = ({ event, resolve }) =>
@@ -57,14 +57,14 @@ const handleSecurity: Handle = async ({ event, resolve }) => {
 	return response;
 };
 
-// A page view makes about five API requests (the forecast while rendering, then climate, recent
-// rain and the like); the radar a few more. 120 a minute leaves room for quick browsing.
-const limitApi = rateLimiter(120, 60_000);
+const limitApi = apiLimiter();
 
 const handleRateLimit: Handle = ({ event, resolve }) => {
 	// Recorded answers cost no quota, and the tests make many requests from one address.
-	if (!event.url.pathname.startsWith('/api/') || SKYSENSE_FIXTURES) return resolve(event);
-	const { allowed, retryAfter } = limitApi(event.getClientAddress());
+	// The route, not the address: `/%61pi/record` reaches the same one.
+	const route = event.route.id;
+	if (!route?.startsWith('/api/') || SKYSENSE_FIXTURES) return resolve(event);
+	const { allowed, retryAfter } = limitApi(event.getClientAddress(), route);
 	if (allowed) return resolve(event);
 	return json(
 		{ message: 'Too many requests' },
