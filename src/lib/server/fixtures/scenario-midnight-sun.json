@@ -2,9 +2,9 @@
 	"latitude": 69.638565,
 	"longitude": 18.967834,
 	"generationtime_ms": 60.55009365081787,
-	"utc_offset_seconds": 3600,
+	"utc_offset_seconds": 7200,
 	"timezone": "Europe/Oslo",
-	"timezone_abbreviation": "GMT+1",
+	"timezone_abbreviation": "GMT+2",
 	"elevation": 9,
 	"hourly_units": {
 		"time": "iso8601",

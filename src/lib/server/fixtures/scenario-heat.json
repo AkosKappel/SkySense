@@ -2,9 +2,9 @@
 	"latitude": 40.39599,
 	"longitude": -3.6793447,
 	"generationtime_ms": 0.47767162322998047,
-	"utc_offset_seconds": 3600,
+	"utc_offset_seconds": 7200,
 	"timezone": "Europe/Madrid",
-	"timezone_abbreviation": "GMT+1",
+	"timezone_abbreviation": "GMT+2",
 	"elevation": 667,
 	"hourly_units": {
 		"time": "iso8601",

@@ -11,6 +11,7 @@
 // wave) come from the historical forecast API, which has no `current` block, so one is built from
 // the hour given as `now`.
 import { writeFileSync } from 'node:fs';
+import { localToUtc } from '../src/lib/time.ts';
 
 const hourly = [
 	'temperature_2m',
@@ -103,6 +104,15 @@ async function record(name: string, { lat, lon, past }: Fixture) {
 		const i = data.hourly.time.indexOf(time);
 		if (i === -1) throw new Error(`${name}: no hour ${time}`);
 		data.current = { time, interval: 900 };
+		// Open-Meteo answers with the offset of today. This recording stands for an answer of that day.
+		data.utc_offset_seconds =
+			(Date.parse(`${time}Z`) -
+				localToUtc(time, {
+					timezone: data.timezone,
+					utcOffsetSeconds: data.utc_offset_seconds
+				})) /
+			1000;
+		data.timezone_abbreviation = `GMT+${data.utc_offset_seconds / 3600}`;
 		for (const key of current) data.current[key] = data.hourly[key][i];
 		delete data.hourly.wind_direction_10m;
 		delete data.hourly.relative_humidity_2m;
