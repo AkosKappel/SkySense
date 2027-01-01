@@ -28,34 +28,48 @@ sw.addEventListener('activate', (event) => {
 /** Pages and API answers kept for offline use, per kind; the oldest go first. */
 const KEEP = 40;
 
-async function trim(cache: Cache, request: Request) {
-	// "/api/forecast" or "/p": each API endpoint, and pages, keep their own forty.
-	const path = new URL(request.url).pathname;
-	const kind = path
+/** "/api/forecast", "/p" or "/" for the home page: each keeps its own forty. */
+function kindOf(url: string): string {
+	const path = new URL(url).pathname;
+	return path
 		.split('/')
 		.slice(0, path.startsWith('/api/') ? 3 : 2)
 		.join('/');
+}
+
+async function trim(cache: Cache, request: Request) {
+	const kind = kindOf(request.url);
 	const same = (await cache.keys()).filter(
-		(key) => !ASSETS.has(new URL(key.url).pathname) && new URL(key.url).pathname.startsWith(kind)
+		(key) => !ASSETS.has(new URL(key.url).pathname) && kindOf(key.url) === kind
 	);
 	// Cache keys keep insertion order, so the first ones are the oldest.
 	await Promise.all(same.slice(0, Math.max(0, same.length - KEEP)).map((key) => cache.delete(key)));
 }
 
-async function networkFirst(request: Request): Promise<Response> {
-	const cache = await caches.open(CACHE);
+async function keep(request: Request, response: Response) {
 	try {
-		const response = await fetch(request);
-		if (response.ok) {
-			await cache.put(request, response.clone());
-			await trim(cache, request);
-		}
-		return response;
+		const cache = await caches.open(CACHE);
+		await cache.put(request, response);
+		await trim(cache, request);
+	} catch {
+		// Storage is full or blocked: no copy for offline use, but the answer itself is fine.
+	}
+}
+
+/** The kept copy, or undefined where there is none or storage cannot be read. */
+const kept = (request: Request | string) => caches.match(request).catch(() => undefined);
+
+async function networkFirst(request: Request): Promise<Response> {
+	let response: Response;
+	try {
+		response = await fetch(request);
 	} catch (cause) {
-		const cached = await cache.match(request);
+		const cached = await kept(request);
 		if (cached) return cached;
 		throw cause;
 	}
+	if (response.ok) await keep(request, response.clone());
+	return response;
 }
 
 sw.addEventListener('fetch', (event) => {
@@ -63,7 +77,7 @@ sw.addEventListener('fetch', (event) => {
 	if (event.request.method !== 'GET' || url.origin !== sw.location.origin) return;
 
 	if (ASSETS.has(url.pathname)) {
-		event.respondWith(caches.match(url.pathname).then((cached) => cached ?? fetch(event.request)));
+		event.respondWith(kept(url.pathname).then((cached) => cached ?? fetch(event.request)));
 		return;
 	}
 	if (event.request.mode === 'navigate' || url.pathname.startsWith('/api/')) {
