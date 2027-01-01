@@ -3,7 +3,7 @@
 	import { strongestGust, sunHours } from '#lib/charts.js';
 	import { uvLevel, type Formatter } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { Hour } from '#lib/weather.js';
+	import { hourKey, type Hour } from '#lib/weather.js';
 
 	// Wind and gusts over the next 24 hours, and UV through the daylight hours (U-24). Plain SVG
 	// like the temperature chart: the answer lines say it in words and the table holds every value.
@@ -152,7 +152,7 @@
 			onpointermove={(event) => (uvAt = Math.floor(share(event) * sun.hours.length))}
 			onpointerleave={(event) => event.pointerType === 'mouse' && (uvAt = null)}
 		>
-			{#each sun.hours as hour, i (hour.time)}
+			{#each sun.hours as hour, i (hourKey(hour))}
 				{@const height = Math.max(0.75, (hour.uv / uvTop) * 40)}
 				<rect
 					x={i * 10 + 1.5}
@@ -198,7 +198,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each hours as hour (hour.time)}
+					{#each hours as hour (hourKey(hour))}
 						<tr class="border-t border-veil/10">
 							<th scope="row" class="py-1 text-left font-medium">{f.time(hour.time)}</th>
 							<td>{f.wind(hour.wind)}</td>

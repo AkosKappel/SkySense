@@ -7,6 +7,7 @@
 	import type { Formatter } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { startZoom, RADAR_MAX_ZOOM, type RadarFrames } from '#lib/radar.js';
+	import { placeTime, type Zone } from '#lib/time.js';
 	import type { Coordinates } from '#lib/weather.js';
 
 	// The place on a small map with the latest radar picture (M-12). It holds still, so it never
@@ -15,9 +16,9 @@
 	let {
 		coordinates,
 		place,
-		utcOffsetSeconds,
+		zone,
 		f
-	}: { coordinates: Coordinates; place: string; utcOffsetSeconds: number; f: Formatter } = $props();
+	}: { coordinates: Coordinates; place: string; zone: Zone; f: Formatter } = $props();
 
 	let container = $state<HTMLDivElement>();
 	let radarAt = $state<string | null>(null);
@@ -63,7 +64,7 @@
 					maxNativeZoom: RADAR_MAX_ZOOM,
 					opacity: 0.75
 				}).addTo(map);
-				radarAt = new Date((frame.time + utcOffsetSeconds) * 1000).toISOString().slice(0, 16);
+				radarAt = placeTime(zone, frame.time * 1000);
 			} else {
 				failed = true;
 			}

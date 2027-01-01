@@ -6,13 +6,20 @@ import places from './fixtures/places-bratisl.json';
 import tromso from './fixtures/forecast-tromso.json';
 import areaBratislava from './fixtures/area-bratislava.json';
 import heat from './fixtures/scenario-heat.json';
+import gridBratislava from './fixtures/grid-bratislava.json';
+import marineMadrid from './fixtures/marine-madrid.json';
+import modelsBratislava from './fixtures/models-bratislava.json';
+import nowcastBratislava from './fixtures/nowcast-bratislava.json';
 import hindcastBratislava from './fixtures/hindcast-bratislava.json';
 import gardenTromso from './fixtures/garden-tromso.json';
 import reverseBratislava from './fixtures/reverse-bratislava.json';
 import reverseTromso from './fixtures/reverse-tromso.json';
 import midnightSun from './fixtures/scenario-midnight-sun.json';
 import polarNight from './fixtures/scenario-polar-night.json';
+import { toIcs } from '../calendar.js';
 import { darkness } from '../daylight.js';
+import { addDays } from '../time.js';
+import { hourKey, type Forecast } from '../weather.js';
 import {
 	fetchForecast,
 	reverseGeocode,
@@ -24,6 +31,10 @@ import {
 	toAir,
 	toArea,
 	toAreaName,
+	toGrid,
+	toMarine,
+	toModelRuns,
+	toNowcast,
 	toSpread,
 	WeatherServiceError,
 	withSpread
@@ -324,6 +335,81 @@ describe('reverse geocoding', () => {
 		}
 	});
 });
+
+/** A recording moved to other days, as Open-Meteo would answer then: one offset for all its times. */
+const recordedFrom = <T>(raw: T, start: string, zone: object): T => {
+	const days = (Date.parse(start) - Date.parse('2026-11-10')) / 86_400_000;
+	const moved = JSON.stringify(raw).replace(/\d{4}-\d{2}-\d{2}(?=[T"])/g, (d) => addDays(d, days));
+	return { ...JSON.parse(moved), ...zone };
+};
+
+describe('daylight saving changes in the ten days', () => {
+	const zone = (timezone: string, utc_offset_seconds: number) => ({ timezone, utc_offset_seconds });
+	const load = (start: string, place: object) => {
+		const fetchFn = route(
+			() => Response.json(recordedFrom(bratislava, start, place)),
+			() => Response.json(recordedFrom(bratislavaEnsemble, start, place))
+		);
+		return fetchForecast({ lat: 48.15, lon: 17.11 }, fetchFn);
+	};
+	const clockTimes = (forecast: Forecast, date: string) =>
+		forecast.hours.filter((h) => h.time.startsWith(date)).map((h) => h.time.slice(11, 13));
+	const day = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+
+	it('skips 02:00 in spring, and the times after it are on summer time', async () => {
+		const forecast = await load('2027-03-25', zone('Europe/Bratislava', 3600));
+		expect(clockTimes(forecast, '2027-03-27')).toEqual(day);
+		expect(clockTimes(forecast, '2027-03-28')).toEqual(day.filter((h) => h !== '02'));
+		expect(clockTimes(forecast, '2027-04-03')).toEqual(day);
+		expect(forecast.hours.at(-1)?.time).toBe('2027-04-03T23:00');
+		// The recorded sunrises, 06:53 and 06:55, the later one now read on summer time.
+		const recorded = toForecast(recordedFrom(bratislava, '2027-03-25', {})).days;
+		expect(forecast.days[2].sunrise).toBe(recorded[2].sunrise);
+		expect(minutesApart(forecast.days[3].sunrise!, recorded[3].sunrise!)).toBe(60);
+	});
+
+	it('has 02:00 twice in autumn, with the same hours, ensemble and sun an hour earlier', async () => {
+		const forecast = await load('2026-10-20', zone('Europe/Bratislava', 7200));
+		expect(clockTimes(forecast, '2026-10-25')).toEqual([...day.slice(0, 3), ...day.slice(2)]);
+		const twice = forecast.hours.filter((h) => h.time === '2026-10-25T02:00');
+		expect(twice.map((h) => h.offset)).toEqual([7200, 3600]);
+		expect(twice[0].spread).not.toEqual(twice[1].spread);
+		expect(new Set(forecast.hours.map(hourKey)).size).toBe(forecast.hours.length);
+		const recorded = toForecast(recordedFrom(bratislava, '2026-10-20', {})).days;
+		expect(minutesApart(forecast.days[5].sunset!, recorded[5].sunset!)).toBe(-60);
+	});
+
+	it('changes nothing in a zone without daylight saving', async () => {
+		const forecast = await load('2027-03-25', zone('Asia/Singapore', 28_800));
+		expect(clockTimes(forecast, '2027-03-28')).toEqual(day);
+		const recorded = toForecast(recordedFrom(bratislava, '2027-03-25', {}));
+		expect(forecast.days).toEqual(recorded.days);
+		expect(forecast.hours.map((h) => h.time)).toEqual(recorded.hours.map((h) => h.time));
+	});
+
+	it('exports an activity on summer time at the right instant', async () => {
+		const forecast = await load('2027-03-25', zone('Europe/Bratislava', 3600));
+		// 15:00 UTC on 28 March: Open-Meteo says 16:00, the clocks in Bratislava 17:00.
+		const hour = forecast.hours.find((h) => h.time === '2027-03-28T17:00')!;
+		const event = { from: hour.time, hours: [hour], title: 'Run', description: '' };
+		expect(toIcs([event], forecast, 'run')).toContain('DTSTART:20270328T150000Z');
+	});
+
+	it('moves the other hourly answers too', () => {
+		const spring = zone('Europe/Bratislava', 3600);
+		const from = { start: '2027-03-28', after: '2027-03-28T03:00' };
+		const runs = toModelRuns(recordedFrom(modelsBratislava, from.start, spring));
+		expect(runs[0].hours[2].time).toBe(from.after);
+		expect(toMarine(recordedFrom(marineMadrid, from.start, spring))[2].time).toBe(from.after);
+		expect(toNowcast(recordedFrom(nowcastBratislava, from.start, spring))[8].time).toBe(from.after);
+		const points = areaBratislava.map((point) => recordedFrom(point, from.start, spring));
+		expect(toArea(points)[24].hours).toHaveLength(23);
+		const grid = gridBratislava.map((point) => recordedFrom(point, from.start, spring));
+		expect(toGrid(grid)[12].hours[0].time).toBe('2027-03-28T11:00');
+	});
+});
+
+const minutesApart = (a: string, b: string) => (Date.parse(`${a}Z`) - Date.parse(`${b}Z`)) / 60_000;
 
 describe('toArea', () => {
 	it('turns a day on 49 points into hour and day records, and rejects anything else', () => {

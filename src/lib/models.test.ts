@@ -39,6 +39,8 @@ describe('model comparison', () => {
 	it('leaves out a model that sent nothing', () => {
 		expect(
 			toModelRuns({
+				timezone: 'Europe/Bratislava',
+				utc_offset_seconds: 3600,
 				hourly: {
 					time: ['2026-11-10T00:00'],
 					temperature_2m_gfs_seamless: [4],

@@ -9,7 +9,9 @@ import {
 	formatWeekday,
 	hoursAhead,
 	intlLocale,
-	localToUtc
+	localToUtc,
+	placeTime,
+	wallClock
 } from './time.js';
 import type { Day, Hour } from './weather.js';
 
@@ -126,14 +128,51 @@ describe('past dates and months', () => {
 	});
 });
 
+const bratislava = { timezone: 'Europe/Bratislava', utcOffsetSeconds: 3600 };
+
 describe('localToUtc', () => {
 	it('uses the offset in force at that moment, across daylight saving changes', () => {
-		const iso = (local: string, zone: string) => new Date(localToUtc(local, zone)).toISOString();
+		const iso = (local: string, timezone: string) =>
+			new Date(localToUtc(local, { timezone, utcOffsetSeconds: 0 })).toISOString();
 		expect(iso('2026-03-28T12:00', 'Europe/Bratislava')).toBe('2026-03-28T11:00:00.000Z');
 		expect(iso('2026-03-29T12:00', 'Europe/Bratislava')).toBe('2026-03-29T10:00:00.000Z');
 		expect(iso('2026-11-10T16:00', 'Asia/Singapore')).toBe('2026-11-10T08:00:00.000Z');
 		expect(iso('2026-11-10T16:00', 'America/New_York')).toBe('2026-11-10T21:00:00.000Z');
 		expect(iso('2026-11-10T16:00', 'Asia/Kolkata')).toBe('2026-11-10T10:30:00.000Z');
+	});
+});
+
+describe('placeTime', () => {
+	it("gives the place's wall-clock time at an instant, not the reader's", () => {
+		const at = (iso: string) => placeTime(bratislava, Date.parse(iso));
+		expect(at('2026-11-13T23:30Z')).toBe('2026-11-14T00:30');
+		// A minute before and at the change to summer time.
+		expect(at('2027-03-28T00:59Z')).toBe('2027-03-28T01:59');
+		expect(at('2027-03-28T01:00Z')).toBe('2027-03-28T03:00');
+	});
+
+	it("falls back on the forecast's offset for a zone the browser does not know", () => {
+		const zone = { timezone: 'Europe/Atlantis', utcOffsetSeconds: 7200 };
+		expect(placeTime(zone, Date.parse('2026-11-13T12:00Z'))).toBe('2026-11-13T14:00');
+	});
+});
+
+describe('wallClock', () => {
+	it('skips an hour when summer time begins', () => {
+		const clock = wallClock(bratislava);
+		expect(clock('2027-03-28T01:00')).toEqual({ time: '2027-03-28T01:00', offset: 3600 });
+		expect(clock('2027-03-28T02:00')).toEqual({ time: '2027-03-28T03:00', offset: 7200 });
+	});
+
+	it('repeats an hour when summer time ends, told apart by the offset', () => {
+		const clock = wallClock({ ...bratislava, utcOffsetSeconds: 7200 });
+		expect(clock('2026-10-25T02:00')).toEqual({ time: '2026-10-25T02:00', offset: 7200 });
+		expect(clock('2026-10-25T03:00')).toEqual({ time: '2026-10-25T02:00', offset: 3600 });
+	});
+
+	it('leaves a zone without daylight saving alone', () => {
+		const clock = wallClock({ timezone: 'Asia/Singapore', utcOffsetSeconds: 28800 });
+		expect(clock('2027-03-28T02:00')).toEqual({ time: '2027-03-28T02:00', offset: 28800 });
 	});
 });
 

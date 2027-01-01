@@ -97,8 +97,8 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 		const { time } = forecast.current;
 		const kp = (await kpLookup) ?? [];
 		const sky = {
-			...skyEvents(coordinates, time, forecast.utcOffsetSeconds),
-			aurora: auroraTonight(kp, coordinates, time, forecast.utcOffsetSeconds)
+			...skyEvents(coordinates, time, forecast),
+			aurora: auroraTonight(kp, coordinates, time, forecast)
 		};
 		const found = await holidaysLookup;
 		const holidays: PlaceHolidays | null = found && {
@@ -111,7 +111,7 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
 		const marine = await marineLookup;
 		const sea = marine && seaToday(marine, time);
 		const issued = await warningsLookup;
-		const warnings = issued && atPlace(issued, forecast.utcOffsetSeconds);
+		const warnings = issued && atPlace(issued, forecast);
 		// Open-Meteo updates hourly; 15 minutes keeps "now" fresh while the CDN absorbs repeats. When
 		// the warnings did not answer in time, the copy is short-lived: by the next request they are
 		// usually in memory, and readers should not miss one for 25 minutes.

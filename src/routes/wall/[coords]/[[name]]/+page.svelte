@@ -39,13 +39,13 @@
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { falling, skyKind, skyPaint } from '#lib/sky.js';
 	import { summarize } from '#lib/summary.js';
+	import { placeTime } from '#lib/time.js';
 	import { tomorrowOutlook } from '#lib/tomorrow.js';
 	import { currentWarnings } from '#lib/warnings.js';
 	import {
 		burnInShift,
 		heroBlocks,
 		isEvening,
-		placeNow,
 		upcoming,
 		chosenLayout,
 		type WallBlock,
@@ -70,7 +70,7 @@
 	const forecast = $derived(latest ?? data.forecast);
 	const f = $derived(formatter(getLocale(), data.units));
 	const name = $derived(data.name ?? m.unnamed_place());
-	const local = $derived(placeNow(forecast.utcOffsetSeconds, clock));
+	const local = $derived(placeTime(forecast, clock));
 	const hours = $derived(upcoming(forecast.hours, local));
 	// Once the reading's hour is over, the forecast for this hour stands in for "now", as in the
 	// sentence and the strip; a recent reading still lends what an hour lacks (humidity).
@@ -361,7 +361,7 @@
 		>
 			<WifiOff size={16} aria-hidden="true" />
 			{m.wall_offline({
-				time: f.time(placeNow(forecast.utcOffsetSeconds, Date.parse(forecast.fetchedAt)))
+				time: f.time(placeTime(forecast, Date.parse(forecast.fetchedAt)))
 			})}
 		</p>
 	{/if}

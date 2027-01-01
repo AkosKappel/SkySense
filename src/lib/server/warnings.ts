@@ -1,6 +1,7 @@
 import { SKYSENSE_FIXTURES } from '$app/env/private';
 import { z } from 'zod';
 import { hazards, type Warning, type WarningLevel, type WarningText } from '#lib/warnings.js';
+import { placeTime, type Zone } from '#lib/time.js';
 import type { Coordinates } from '#lib/weather.js';
 import { contains, type Outline } from './geo.js';
 import { memo } from './memo.js';
@@ -121,17 +122,16 @@ const capSchema = z.object({
 
 const APP_LANGUAGES = ['en', 'de', 'sk', 'hu', 'es'];
 
-/** A CAP time ("2026-12-20T06:00:00-00:00") as the place's wall-clock time. */
-const placeTime = (cap: string, utcOffsetSeconds: number) =>
-	new Date(Date.parse(cap) + utcOffsetSeconds * 1000).toISOString().slice(0, 16);
+/** A CAP time ("2026-12-20T06:00:00-00:00") in UTC, in the form the forecast's times use. */
+const utcTime = (cap: string) => new Date(cap).toISOString().slice(0, 16);
 
 const number = (value: string | undefined) => Number.parseInt(value ?? '', 10);
 
 /**
  * A warning from a CAP message as MeteoAlarm serves it (JSON), or null for a cancellation, a
- * message without a warning level, or one it can not read.
+ * message without a warning level, or one it can not read. Its times are in UTC (`atPlace`).
  */
-export function toWarning(raw: unknown, utcOffsetSeconds: number): Warning | null {
+export function toWarning(raw: unknown): Warning | null {
 	const parsed = capSchema.safeParse(raw);
 	if (!parsed.success || parsed.data.msgType === 'Cancel') return null;
 	const infos = parsed.data.info;
@@ -157,8 +157,8 @@ export function toWarning(raw: unknown, utcOffsetSeconds: number): Warning | nul
 		id: parsed.data.identifier,
 		level: level as WarningLevel,
 		hazard: hazards[type as keyof typeof hazards] ?? null,
-		onset: placeTime(first.onset ?? first.effective ?? first.expires, utcOffsetSeconds),
-		expires: placeTime(first.expires, utcOffsetSeconds),
+		onset: utcTime(first.onset ?? first.effective ?? first.expires),
+		expires: utcTime(first.expires),
 		sender: first.senderName ?? '',
 		...(first.web && /^https?:\/\//.test(first.web) && { web: first.web }),
 		texts
@@ -229,7 +229,7 @@ async function settled<T>(work: Promise<T>[]): Promise<T[]> {
 
 /**
  * The warnings at a place in a MeteoAlarm country (`country` as ISO 3166-1 alpha-2, any case), with
- * times in UTC: it runs beside the forecast, before the place's offset is known (`atPlace`).
+ * times in UTC: it runs beside the forecast, before the place's time zone is known (`atPlace`).
  * Elsewhere none.
  */
 export async function warningsAt(
@@ -267,11 +267,11 @@ export async function warningsAt(
 			)
 		)
 	);
-	return messages.map((raw) => toWarning(raw, 0)).filter((warning) => warning !== null);
+	return messages.map((raw) => toWarning(raw)).filter((warning) => warning !== null);
 }
 
 /** Warnings with their times moved from UTC to the place's wall clock. */
-export function atPlace(warnings: Warning[], utcOffsetSeconds: number): Warning[] {
-	const shift = (time: string) => placeTime(`${time}Z`, utcOffsetSeconds);
+export function atPlace(warnings: Warning[], zone: Zone): Warning[] {
+	const shift = (time: string) => placeTime(zone, Date.parse(`${time}Z`));
 	return warnings.map((w) => ({ ...w, onset: shift(w.onset), expires: shift(w.expires) }));
 }

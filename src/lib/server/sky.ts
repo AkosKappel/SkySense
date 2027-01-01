@@ -12,6 +12,7 @@ import {
 	type AstroTime
 } from 'astronomy-engine';
 import { nightOf } from '#lib/meteors.js';
+import { localToUtc, placeTime, type Zone } from '#lib/time.js';
 import type { Coordinates, Planet, Sky, SkyEclipse } from '#lib/weather.js';
 
 const DAY_MS = 86_400_000;
@@ -38,19 +39,11 @@ const altitude = (body: Body, time: Date, observer: Observer) => {
  * The moon's next rise and set, its next full and new moon, an eclipse in the next two weeks that
  * can be seen from the place, and the bright planets up after dusk tonight (H-07), as the place's
  * wall-clock times. Computed on the server, so the library never reaches the browser. `now` is
- * the forecast's current local time; the place's offset now is used for the whole month, so a
- * daylight saving change before the next full moon moves that time by an hour, never its date by
- * more than that.
+ * the forecast's current local time.
  */
-export function skyEvents(coordinates: Coordinates, now: string, utcOffsetSeconds: number): Sky {
-	const offset = utcOffsetSeconds * 1000;
-	const start = new Date(Date.parse(`${now}Z`) - offset);
-	const local = (time: AstroTime | Date | null) =>
-		time
-			? new Date((time instanceof Date ? time : time.date).getTime() + offset)
-					.toISOString()
-					.slice(0, 16)
-			: null;
+export function skyEvents(coordinates: Coordinates, now: string, zone: Zone): Sky {
+	const start = new Date(Date.parse(`${now}Z`) - zone.utcOffsetSeconds * 1000);
+	const local = (time: AstroTime | null) => time && placeTime(zone, time.date.getTime());
 	const observer = new Observer(coordinates.lat, coordinates.lon, 0);
 	// Within a day, or none: near the poles the moon can stay up or down for days.
 	const rise = SearchRiseSet(Body.Moon, observer, +1, start, 1);
@@ -61,7 +54,7 @@ export function skyEvents(coordinates: Coordinates, now: string, utcOffsetSecond
 		fullMoon: local(SearchMoonPhase(180, start, 31))!,
 		newMoon: local(SearchMoonPhase(0, start, 31))!,
 		eclipse: nextEclipse(observer, start, local),
-		planets: planetsTonight(observer, `${nightOf(now)}T12:00`, offset)
+		planets: planetsTonight(observer, new Date(localToUtc(`${nightOf(now)}T12:00`, zone)))
 	};
 }
 
@@ -93,8 +86,7 @@ function nextEclipse(
 }
 
 /** The bright planets above the horizon an hour after tonight's dusk, brightest first. */
-function planetsTonight(observer: Observer, noon: string, offset: number): Planet[] {
-	const fromNoon = new Date(Date.parse(`${noon}Z`) - offset);
+function planetsTonight(observer: Observer, fromNoon: Date): Planet[] {
 	const dusk = SearchAltitude(Body.Sun, observer, -1, fromNoon, 1, DUSK_ALTITUDE);
 	// No dusk: in polar night the sky is dark by the evening anyway; under the midnight sun it never is.
 	const evening = dusk

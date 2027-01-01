@@ -5,7 +5,8 @@
 	import { conditionLabel, umbrellaText } from '#lib/components/labels.js';
 	import type { Formatter } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { placeNow, upcoming, type OtherPlace } from '#lib/wall.js';
+	import { placeTime } from '#lib/time.js';
+	import { upcoming, type OtherPlace } from '#lib/wall.js';
 	import { formatCoordinates, type Forecast } from '#lib/weather.js';
 
 	// A second place on the wall (F-32): home and where family lives, side by side. It fetches its
@@ -28,7 +29,7 @@
 	});
 
 	const name = $derived(place.name || m.unnamed_place());
-	const local = $derived(forecast ? placeNow(forecast.utcOffsetSeconds, clock) : '');
+	const local = $derived(forecast ? placeTime(forecast, clock) : '');
 	const hours = $derived(forecast ? upcoming(forecast.hours, local) : []);
 	const now = $derived(hours[0] ?? forecast?.current);
 	const today = $derived(forecast?.days.find((d) => local.startsWith(d.date)));

@@ -4,20 +4,11 @@ import {
 	burnInShift,
 	chosenLayout,
 	isEvening,
-	placeNow,
 	upcoming,
 	wallLayout,
 	wallPresets,
 	wallQuery
 } from './wall.js';
-
-describe('placeNow', () => {
-	it("gives the place's wall-clock time, not the reader's", () => {
-		const utc = Date.UTC(2026, 10, 13, 23, 30);
-		expect(placeNow(3600, utc)).toBe('2026-11-14T00:30');
-		expect(placeNow(-5 * 3600, utc)).toBe('2026-11-13T18:30');
-	});
-});
 
 describe('upcoming', () => {
 	const hours = ['10', '11', '12'].map((h) => ({ time: `2026-11-13T${h}:00` }) as Hour);

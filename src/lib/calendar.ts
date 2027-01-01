@@ -1,16 +1,24 @@
 // Activity windows as an iCalendar file (X-11), made in the browser and downloaded, no server.
-// Times are the place's wall clock; with its time zone they become UTC, so a calendar anywhere
-// shows them right, also after a daylight saving change inside the ten days.
-import { localToUtc } from '#lib/time.js';
+// Times are written in UTC, so a calendar anywhere shows them right.
+import type { ActivityWindow } from '#lib/activities.js';
+import { localToUtc, type Zone } from '#lib/time.js';
 
-export type CalendarEvent = { start: string; end: string; title: string; description: string };
+export type CalendarEvent = Pick<ActivityWindow, 'from' | 'hours'> & {
+	title: string;
+	description: string;
+};
 
-/** "2026-11-12T12:00" in Europe/Bratislava becomes "20261112T110000Z". */
-function utcStamp(local: string, timeZone: string): string {
-	return new Date(localToUtc(local, timeZone))
+/** An instant in milliseconds as "20261112T110000Z". */
+const utcStamp = (instant: number) =>
+	new Date(instant)
 		.toISOString()
 		.replace(/[-:]/g, '')
 		.replace(/\.\d{3}/, '');
+
+/** The first hour's own offset says which 02:00 is meant on the night summer time ends. */
+function startOf({ from, hours }: CalendarEvent, zone: Zone): number {
+	const offset = hours[0]?.offset;
+	return offset === undefined ? localToUtc(from, zone) : Date.parse(`${from}Z`) - offset * 1000;
 }
 
 /**
@@ -48,29 +56,29 @@ export function fold(line: string): string {
 
 export function toIcs(
 	events: CalendarEvent[],
-	timeZone: string,
+	zone: Zone,
 	uidSuffix: string,
 	now = new Date()
 ): string {
-	const stamp = now
-		.toISOString()
-		.replace(/[-:]/g, '')
-		.replace(/\.\d{3}/, '');
 	const lines = [
 		'BEGIN:VCALENDAR',
 		'VERSION:2.0',
 		'PRODID:-//SkySense//Activity windows//EN',
 		'CALSCALE:GREGORIAN',
-		...events.flatMap((event) => [
-			'BEGIN:VEVENT',
-			`UID:${event.start}-${uidSuffix}@skysense`,
-			`DTSTAMP:${stamp}`,
-			`DTSTART:${utcStamp(event.start, timeZone)}`,
-			`DTEND:${utcStamp(event.end, timeZone)}`,
-			`SUMMARY:${escapeText(event.title)}`,
-			`DESCRIPTION:${escapeText(event.description)}`,
-			'END:VEVENT'
-		]),
+		...events.flatMap((event) => {
+			const start = startOf(event, zone);
+			return [
+				'BEGIN:VEVENT',
+				`UID:${event.from}-${uidSuffix}@skysense`,
+				`DTSTAMP:${utcStamp(now.getTime())}`,
+				`DTSTART:${utcStamp(start)}`,
+				// Counted in hours, as the clock times can be one apart on a daylight saving change.
+				`DTEND:${utcStamp(start + event.hours.length * 3_600_000)}`,
+				`SUMMARY:${escapeText(event.title)}`,
+				`DESCRIPTION:${escapeText(event.description)}`,
+				'END:VEVENT'
+			];
+		}),
 		'END:VCALENDAR'
 	];
 	// The format wants CRLF line endings.

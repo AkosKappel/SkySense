@@ -401,12 +401,7 @@
 		<ViewHeader title={m.radar_title({ place: name })} />
 		{#key formatCoordinates(data.coordinates)}
 			{#await import('#lib/components/RadarView.svelte') then { default: RadarView }}
-				<RadarView
-					coordinates={data.coordinates}
-					place={name}
-					utcOffsetSeconds={forecast.utcOffsetSeconds}
-					{f}
-				/>
+				<RadarView coordinates={data.coordinates} place={name} zone={forecast} {f} />
 			{/await}
 		{/key}
 	{:else if showBetter}
@@ -626,7 +621,7 @@
 			hours={forecast.hours.slice(0, 24)}
 			week={forecast.hours}
 			place={name}
-			timeZone={forecast.timezone}
+			zone={forecast}
 			days={forecast.days}
 			{f}
 			comfort={data.comfort}
@@ -745,12 +740,7 @@
 	<!-- Leaflet is 43 kB: only once the tile is on screen, never on the first load. -->
 	<WhenNear margin="0px">
 		{#await import('#lib/components/MapTile.svelte') then { default: MapTile }}
-			<MapTile
-				coordinates={data.coordinates}
-				place={name}
-				utcOffsetSeconds={forecast.utcOffsetSeconds}
-				{f}
-			/>
+			<MapTile coordinates={data.coordinates} place={name} zone={forecast} {f} />
 		{/await}
 	</WhenNear>
 {/snippet}

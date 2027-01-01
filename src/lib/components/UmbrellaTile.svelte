@@ -5,7 +5,7 @@
 	import type { Formatter } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { rainTurn, type NowcastStep } from '#lib/nowcast.js';
-	import { mayRain, nextRain, RAIN_LIKELY, rainSpells, type Hour } from '#lib/weather.js';
+	import { hourKey, mayRain, nextRain, RAIN_LIKELY, rainSpells, type Hour } from '#lib/weather.js';
 
 	let {
 		hours,
@@ -90,7 +90,7 @@
 {#if turn}<p class="mt-1 text-sm font-semibold">{turn}</p>{/if}
 <!-- The bars grow with the tile: beside a taller tile they fill its height instead of leaving a gap. -->
 <div class="mt-4 flex max-h-48 min-h-16 flex-1 gap-0.5" aria-hidden="true">
-	{#each day as hour, i (hour.time)}
+	{#each day as hour, i (hourKey(hour))}
 		<div class="flex flex-1 flex-col items-center gap-1">
 			<div class="flex w-full flex-1 items-end">
 				<div

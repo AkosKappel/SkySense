@@ -37,7 +37,8 @@
 	const line = (run: ModelRun) =>
 		run.hours.map((h, i) => `${i ? 'L' : 'M'}${i * STEP},${y(h.temp).toFixed(1)}`).join('');
 	const gap = $derived(runs ? widestGap(runs, from, 24) : null);
-	const rows = $derived(times.filter((_, i) => i % 3 === 0));
+	const ROW = 3;
+	const rows = $derived(times.filter((_, i) => i % ROW === 0));
 </script>
 
 <p class="mt-3 max-w-2xl px-1 text-ink-muted">{m.compare_intro()}</p>
@@ -108,14 +109,14 @@
 							</tr>
 						</thead>
 						<tbody>
-							{#each rows as time (time)}
+							{#each rows as time, row (time)}
 								<tr class="border-t border-veil/10">
 									<th scope="row" class="py-1 text-left font-medium whitespace-nowrap">
 										{f.weekday(time.slice(0, 10))}
 										{f.time(time)}
 									</th>
 									{#each shown as run (run.id)}
-										{@const hour = run.hours.find((h) => h.time === time)}
+										{@const hour = run.hours.at(row * ROW)}
 										<td>{hour ? f.temp(hour.temp) : '–'}</td>
 									{/each}
 								</tr>

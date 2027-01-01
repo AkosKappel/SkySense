@@ -1,5 +1,5 @@
 // The forecast as the app uses it, shared by server and browser. Times are the place's local
-// wall-clock time as Open-Meteo returns them with `timezone=auto` ("2026-11-10T14:00").
+// wall-clock time ("2026-11-10T14:00"), also after a daylight saving change in the ten days.
 
 import type { PlaceHolidays } from '#lib/holidays.js';
 import type { Pressure } from '#lib/pressure.js';
@@ -28,6 +28,8 @@ export type Current = {
 
 export type Hour = {
 	time: string;
+	/** Seconds east of UTC in this hour: it differs between the two 02:00 when summer time ends. */
+	offset?: number;
 	temp: number;
 	feels: number;
 	condition: Condition;
@@ -181,6 +183,8 @@ export type RainWindow = {
 	openEnded: boolean;
 	/** An hour of it reaches RAIN_LIKELY; otherwise it is only what the hours' icons show. */
 	likely: boolean;
+	/** How long it lasts; the clock times can be an hour more or less apart on a daylight saving change. */
+	hours: number;
 	/** What falls: thunderstorms win over everything, snow only when no hour brings rain. */
 	kind: 'rain' | 'snow' | 'mixed' | 'thunder';
 };
@@ -217,6 +221,7 @@ export function rainSpells(hours: Hour[], withinHours = 24): RainWindow[] {
 			startsNow: start === 0,
 			openEnded: end === window.length - 1,
 			likely: during.some((h) => h.rainChance >= RAIN_LIKELY),
+			hours: during.length,
 			kind: conditions.includes('thunder')
 				? 'thunder'
 				: snow && conditions.some((c) => wet.includes(c))
@@ -256,6 +261,9 @@ export function parseCoordinates(value: string): Coordinates | null {
 	if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
 	return roundCoordinates({ lat, lon });
 }
+
+/** Unique within a forecast, for keyed lists: a wall-clock time alone repeats when summer time ends. */
+export const hourKey = ({ time, offset }: Hour) => `${time}${offset}`;
 
 export function formatCoordinates(coordinates: Coordinates): string {
 	const { lat, lon } = roundCoordinates(coordinates);

@@ -338,10 +338,12 @@ export function bestWindow(
 		const average = Math.round(slice.reduce((sum, s) => sum + s.score, 0) / length);
 		if (!best || average > best.score) {
 			const last = hours[start + length - 1].time;
+			const next = hours[start + length]?.time;
 			bestStart = start;
 			best = {
 				from: hours[start].time,
-				until: addHours(last, 1),
+				// The next hour's own time, as 01:00 is followed by 03:00 when summer time begins.
+				until: next ?? addHours(last, 1),
 				score: average,
 				hours: hours.slice(start, start + length)
 			};

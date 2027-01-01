@@ -76,23 +76,57 @@ export function hoursAhead(placeOffsetSeconds: number, readerOffsetMinutes: numb
 	return (placeOffsetSeconds / 60 - readerOffsetMinutes) / 60;
 }
 
-/** The zone's offset from UTC in seconds at an instant, from Intl ("GMT+01:00"). */
-function offsetAt(timeZone: string, instant: number): number {
-	const name = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
-		.formatToParts(instant)
-		.find((part) => part.type === 'timeZoneName')?.value;
-	const match = name?.match(/GMT([+-])(\d{2}):(\d{2})/);
-	if (!match) return 0;
-	return (match[1] === '-' ? -1 : 1) * (Number(match[2]) * 3600 + Number(match[3]) * 60);
+/** A place's time zone, and its offset when the forecast was made. A `Forecast` is one. */
+export type Zone = { timezone: string; utcOffsetSeconds: number };
+
+/**
+ * The zone's offset from UTC in seconds at an instant, from Intl ("GMT+01:00"). Zones are added
+ * over the years; where an older browser does not know one, the forecast's own offset has to do.
+ */
+function offsetsOf({ timezone, utcOffsetSeconds }: Zone): (instant: number) => number {
+	let format: Intl.DateTimeFormat;
+	try {
+		format = new Intl.DateTimeFormat('en-US', { timeZone: timezone, timeZoneName: 'longOffset' });
+	} catch {
+		return () => utcOffsetSeconds;
+	}
+	return (instant) => {
+		const name = format.formatToParts(instant).find((part) => part.type === 'timeZoneName')?.value;
+		const match = name?.match(/GMT([+-])(\d{2}):(\d{2})/);
+		if (!match) return 0;
+		return (match[1] === '-' ? -1 : 1) * (Number(match[2]) * 3600 + Number(match[3]) * 60);
+	};
+}
+
+const wallTime = (instant: number, offset: number) =>
+	new Date(instant + offset * 1000).toISOString().slice(0, 16);
+
+/** An instant (UTC milliseconds) as the place's wall-clock time, "2026-11-10T14:00". */
+export const placeTime = (zone: Zone, instant: number): string =>
+	wallTime(instant, offsetsOf(zone)(instant));
+
+/**
+ * Reads times as Open-Meteo writes them: all with the offset in force when it answered, so after a
+ * daylight saving change they are an hour off the clocks at the place. Gives the wall-clock time
+ * and its offset, which tells the two 02:00 of an autumn night apart.
+ */
+export function wallClock(zone: Zone): (time: string) => { time: string; offset: number } {
+	const offsetAt = offsetsOf(zone);
+	return (time) => {
+		const instant = Date.parse(`${time}Z`) - zone.utcOffsetSeconds * 1000;
+		const offset = offsetAt(instant);
+		return { time: wallTime(instant, offset), offset };
+	};
 }
 
 /**
  * A place's wall-clock time ("2026-03-29T12:00") as a UTC instant in milliseconds, with the
  * offset in force at that moment, so times after a daylight saving change come out right.
  */
-export function localToUtc(local: string, timeZone: string): number {
+export function localToUtc(local: string, zone: Zone): number {
+	const offsetAt = offsetsOf(zone);
 	const asUtc = Date.parse(`${local}:00Z`);
 	// Two passes: the first guess can sit on the other side of a change.
-	const first = asUtc - offsetAt(timeZone, asUtc) * 1000;
-	return asUtc - offsetAt(timeZone, first) * 1000;
+	const first = asUtc - offsetAt(asUtc) * 1000;
+	return asUtc - offsetAt(first) * 1000;
 }

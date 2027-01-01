@@ -1,6 +1,6 @@
 import { SKYSENSE_FIXTURES } from '$app/env/private';
 import { z } from 'zod';
-import { addDays } from '#lib/time.js';
+import { addDays, wallClock, type Zone } from '#lib/time.js';
 import {
 	conditionOf,
 	roundCoordinates,
@@ -101,11 +101,20 @@ const current = [
 // Open-Meteo leaves gaps as null at the far end of a model's range.
 const numbers = z.array(z.number().nullable());
 
+/**
+ * Every answer gives its times with the offset in force when it was asked for, also those after a
+ * daylight saving change, so they pass through `wallClock` before the app uses them.
+ */
+const zoned = { timezone: z.string(), utc_offset_seconds: z.number() };
+const zoneOf = (data: { timezone: string; utc_offset_seconds: number }): Zone => ({
+	timezone: data.timezone,
+	utcOffsetSeconds: data.utc_offset_seconds
+});
+
 const forecastSchema = z.object({
-	timezone: z.string(),
+	...zoned,
 	// The grid cell's height, corrected with a 90 m elevation model (F-28).
 	elevation: z.number().optional(),
-	utc_offset_seconds: z.number(),
 	current: z.object({
 		time: z.string(),
 		temperature_2m: z.number(),
@@ -226,7 +235,10 @@ function toDay(d: DailyColumns, i: number, max: number, min: number): Day {
 const centimetres = (metres: number | null | undefined) =>
 	metres == null ? undefined : Math.round(metres * 100);
 
-/** Turns Open-Meteo's column arrays into hour and day records, from the current hour to the end of the tenth day. */
+/**
+ * Turns Open-Meteo's column arrays into hour and day records, from the current hour to the end of
+ * the tenth day, with its times still as Open-Meteo gives them (`onPlaceClocks`).
+ */
 export function toForecast(raw: unknown): Forecast {
 	const parsed = forecastSchema.safeParse(raw);
 	if (!parsed.success) throw new WeatherServiceError('Unexpected forecast response');
@@ -260,8 +272,7 @@ export function toForecast(raw: unknown): Forecast {
 		hours[0].feels = c.apparent_temperature;
 	}
 	return {
-		timezone: data.timezone,
-		utcOffsetSeconds: data.utc_offset_seconds,
+		...zoneOf(data),
 		elevation: data.elevation,
 		fetchedAt: new Date().toISOString(),
 		current: {
@@ -279,6 +290,29 @@ export function toForecast(raw: unknown): Forecast {
 		},
 		hours,
 		days
+	};
+}
+
+/**
+ * The forecast with its times on the place's own clocks. Last, after the other answers are merged
+ * in by time: the two 02:00 when summer time ends would share a key. Daily values keep the
+ * fixed-offset days they were summed over.
+ */
+export function onPlaceClocks<T extends Zone & Pick<Forecast, 'hours' | 'days'>>(forecast: T): T {
+	const clock = wallClock(forecast);
+	const at = (time: string | null) => time && clock(time).time;
+	const lastDay = forecast.days.at(-1)?.date ?? '';
+	return {
+		...forecast,
+		// In spring the last hour moves past midnight, into a day the forecast does not have.
+		hours: forecast.hours
+			.map((hour) => ({ ...hour, ...clock(hour.time) }))
+			.filter((hour) => hour.time.slice(0, 10) <= lastDay),
+		days: forecast.days.map((day) => ({
+			...day,
+			sunrise: at(day.sunrise),
+			sunset: at(day.sunset)
+		}))
 	};
 }
 
@@ -372,6 +406,7 @@ export function withAir(forecast: Forecast, air: Record<string, Air>): Forecast 
 }
 
 const modelsSchema = z.object({
+	...zoned,
 	hourly: z.object({ time: z.array(z.string()) }).catchall(z.array(z.number().nullable()))
 });
 /** Today and the next three days: past that, Météo-France and others run out. */
@@ -382,13 +417,14 @@ export function toModelRuns(raw: unknown): ModelRun[] {
 	const parsed = modelsSchema.safeParse(raw);
 	if (!parsed.success) throw new WeatherServiceError('Unexpected models response');
 	const { time, ...columns } = parsed.data.hourly;
+	const clock = wallClock(zoneOf(parsed.data));
 	return modelIds.flatMap((id) => {
 		const temps = columns[`temperature_2m_${id}`];
 		const rain = columns[`precipitation_${id}`] ?? [];
 		if (!temps) return [];
 		const end = temps.findIndex((t) => t === null);
 		const hours = time.slice(0, end === -1 ? time.length : end).map((t, i) => ({
-			time: t,
+			time: clock(t).time,
 			temp: temps[i] as number,
 			rain: rain[i] ?? 0
 		}));
@@ -870,6 +906,7 @@ export async function fetchGarden(
 
 const gridSchema = z.array(
 	z.object({
+		...zoned,
 		latitude: z.number(),
 		longitude: z.number(),
 		hourly: z.object({
@@ -893,19 +930,22 @@ const GRID_HOURS = 3;
 export function toGrid(raw: unknown): GridCell[] {
 	const parsed = gridSchema.safeParse(raw);
 	if (!parsed.success) throw new WeatherServiceError('Unexpected grid response');
-	return parsed.data.map((point) => ({
-		lat: point.latitude,
-		lon: point.longitude,
-		hours: point.hourly.time.map((time, i) => ({
-			time,
-			rain: point.hourly.precipitation[i] ?? 0,
-			chance: point.hourly.precipitation_probability[i] ?? 0,
-			temperature: point.hourly.temperature_2m[i] ?? NaN,
-			wind: point.hourly.wind_speed_10m[i] ?? 0,
-			windFrom: point.hourly.wind_direction_10m[i] ?? 0,
-			clouds: point.hourly.cloud_cover?.[i] ?? undefined
-		}))
-	}));
+	return parsed.data.map((point) => {
+		const clock = wallClock(zoneOf(point));
+		return {
+			lat: point.latitude,
+			lon: point.longitude,
+			hours: point.hourly.time.map((time, i) => ({
+				time: clock(time).time,
+				rain: point.hourly.precipitation[i] ?? 0,
+				chance: point.hourly.precipitation_probability[i] ?? 0,
+				temperature: point.hourly.temperature_2m[i] ?? NaN,
+				wind: point.hourly.wind_speed_10m[i] ?? 0,
+				windFrom: point.hourly.wind_direction_10m[i] ?? 0,
+				clouds: point.hourly.cloud_cover?.[i] ?? undefined
+			}))
+		};
+	});
 }
 
 /** The model's rain, temperature, wind and cloud for the next hours around a place: one request for all 25 points. */
@@ -932,6 +972,7 @@ export async function fetchGrid(
 
 const areaSchema = z.array(
 	z.object({
+		...zoned,
 		latitude: z.number(),
 		longitude: z.number(),
 		hourly: forecastSchema.shape.hourly,
@@ -954,11 +995,13 @@ export function toArea(raw: unknown): AreaCell[] {
 		});
 		const max = d.temperature_2m_max[0];
 		const min = d.temperature_2m_min[0];
+		const days = max === null || min === null ? [] : [toDay(d, 0, max, min)];
+		const local = onPlaceClocks({ ...zoneOf(point), hours, days });
 		return {
 			lat: point.latitude,
 			lon: point.longitude,
-			hours,
-			day: max === null || min === null ? null : toDay(d, 0, max, min)
+			hours: local.hours,
+			day: local.days[0] ?? null
 		};
 	});
 }
@@ -1125,15 +1168,17 @@ export async function fetchForecast(
 	demo?: DemoScenario
 ): Promise<Forecast> {
 	const { lat, lon } = roundCoordinates(coordinates);
-	if (useFixtures() && demo) return toForecast(await fixture(`scenario-${demo}`));
+	if (useFixtures() && demo) return onPlaceClocks(toForecast(await fixture(`scenario-${demo}`)));
 	if (useFixtures()) {
 		const name = nearestFixture({ lat, lon });
-		return withAir(
-			withSpread(
-				toForecast(await fixture(`forecast-${name}`)),
-				toSpread(await fixture(`ensemble-${name}`))
-			),
-			toAir(await fixture(`air-${name}`))
+		return onPlaceClocks(
+			withAir(
+				withSpread(
+					toForecast(await fixture(`forecast-${name}`)),
+					toSpread(await fixture(`ensemble-${name}`))
+				),
+				toAir(await fixture(`air-${name}`))
+			)
 		);
 	}
 
@@ -1152,7 +1197,7 @@ export async function fetchForecast(
 		fetchSpread({ lat, lon }, fetchFn).catch(() => ({})),
 		fetchAir({ lat, lon }, fetchFn).catch(() => ({}))
 	]);
-	return withAir(withSpread(forecast, spread), air);
+	return onPlaceClocks(withAir(withSpread(forecast, spread), air));
 }
 
 /** Like the ensemble, extra: the forecast loads without it. Five days is the API's range. */
@@ -1323,6 +1368,7 @@ export async function fetchHolidays(
 }
 
 const marineSchema = z.object({
+	...zoned,
 	hourly: z.object({
 		time: z.array(z.string()),
 		wave_height: numbers,
@@ -1334,8 +1380,9 @@ export function toMarine(raw: unknown): MarineHour[] {
 	const parsed = marineSchema.safeParse(raw);
 	if (!parsed.success) throw new WeatherServiceError('Unexpected marine response');
 	const h = parsed.data.hourly;
+	const clock = wallClock(zoneOf(parsed.data));
 	return h.time.map((time, i) => ({
-		time,
+		time: clock(time).time,
 		waves: h.wave_height[i],
 		temp: h.sea_surface_temperature[i]
 	}));
@@ -1361,6 +1408,7 @@ export async function fetchMarine(
 }
 
 const nowcastSchema = z.object({
+	...zoned,
 	minutely_15: z.object({ time: z.array(z.string()) }).catchall(numbers)
 });
 
@@ -1370,9 +1418,10 @@ export function toNowcast(raw: unknown): NowcastStep[] {
 	if (!parsed.success) throw new WeatherServiceError('Unexpected 15-minute response');
 	const { time, ...columns } = parsed.data.minutely_15;
 	const values = Object.values(columns) as (number | null)[][];
+	const clock = wallClock(zoneOf(parsed.data));
 	return time.flatMap((t, i) => {
 		const rain = values.map((column) => column[i]).find((v) => v !== null && v !== undefined);
-		return rain === undefined || rain === null ? [] : [{ time: t, rain }];
+		return rain === undefined || rain === null ? [] : [{ time: clock(t).time, rain }];
 	});
 }
 

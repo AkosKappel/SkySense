@@ -89,13 +89,7 @@
 			{/await}
 		{:else}
 			{#await import('#lib/components/RadarView.svelte') then { default: RadarView }}
-				<RadarView
-					coordinates={data.coordinates}
-					place={name}
-					utcOffsetSeconds={forecast.utcOffsetSeconds}
-					{f}
-					onMap
-				/>
+				<RadarView coordinates={data.coordinates} place={name} zone={forecast} {f} onMap />
 			{/await}
 		{/if}
 	{/key}

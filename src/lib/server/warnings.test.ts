@@ -6,7 +6,7 @@ import { clearMemo } from './memo.js';
 import { atPlace, toAreas, toWarning, warningsAt } from './warnings.js';
 import { currentWarnings, warningText } from '../warnings.js';
 
-const CET = 3600;
+const slovakia = { timezone: 'Europe/Bratislava', utcOffsetSeconds: 3600 };
 
 /** Answers MeteoGate's list and the recorded area's links from the fixtures, counting requests. */
 function fakeFetch() {
@@ -41,7 +41,7 @@ describe('toAreas', () => {
 
 describe('toWarning', () => {
 	it('reads the level, the hazard, the place times and each language', () => {
-		const warning = toWarning(cap, CET)!;
+		const [warning] = atPlace([toWarning(cap)!], slovakia);
 		expect(warning.level).toBe(2);
 		expect(warning.hazard).toBe('wind');
 		expect(warning.onset).toBe('2026-12-20T07:00');
@@ -53,9 +53,18 @@ describe('toWarning', () => {
 	});
 
 	it('ignores cancellations and messages without a warning level', () => {
-		expect(toWarning({ ...cap, msgType: 'Cancel' }, 0)).toBeNull();
-		expect(toWarning({ ...cap, info: [{ ...cap.info[0], parameter: [] }] }, 0)).toBeNull();
-		expect(toWarning({ nonsense: true }, 0)).toBeNull();
+		expect(toWarning({ ...cap, msgType: 'Cancel' })).toBeNull();
+		expect(toWarning({ ...cap, info: [{ ...cap.info[0], parameter: [] }] })).toBeNull();
+		expect(toWarning({ nonsense: true })).toBeNull();
+	});
+});
+
+describe('atPlace', () => {
+	it('uses the offset in force at each time, across a daylight saving change', () => {
+		const warning = { ...toWarning(cap)!, onset: '2027-03-27T23:00', expires: '2027-03-28T10:00' };
+		const [local] = atPlace([warning], slovakia);
+		expect(local.onset).toBe('2027-03-28T00:00');
+		expect(local.expires).toBe('2027-03-28T12:00');
 	});
 });
 
@@ -66,7 +75,7 @@ describe('warningsAt', () => {
 		const { fetchFn, calls } = fakeFetch();
 		const found = await warningsAt({ lat: 48.43, lon: 17.02 }, 'sk', fetchFn);
 		expect(found.map((w) => w.hazard)).toEqual(['wind']);
-		expect(atPlace(found, CET)[0].onset).toBe('2026-12-20T07:00');
+		expect(atPlace(found, slovakia)[0].onset).toBe('2026-12-20T07:00');
 		expect(calls).toHaveLength(3);
 	});
 
@@ -98,7 +107,7 @@ describe('warningsAt', () => {
 
 describe('currentWarnings', () => {
 	it('puts red first and leaves out ended ones', () => {
-		const base = toWarning(cap, CET)!;
+		const [base] = atPlace([toWarning(cap)!], slovakia);
 		const red = { ...base, id: 'red', level: 4 as const };
 		const ended = { ...base, id: 'ended', expires: '2026-12-20T06:00' };
 		expect(currentWarnings([base, ended, red], '2026-12-20T10:00').map((w) => w.id)).toEqual([

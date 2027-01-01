@@ -4,7 +4,7 @@
 	import { conditionLabel } from '#lib/components/labels.js';
 	import type { Formatter } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { Hour } from '#lib/weather.js';
+	import { hourKey, type Hour } from '#lib/weather.js';
 
 	let {
 		hours,
@@ -23,7 +23,7 @@
 	class="-mx-2 mt-3 overflow-x-auto rounded-2xl px-1 pb-2"
 >
 	<ol class="flex gap-1">
-		{#each hours as hour, i (hour.time)}
+		{#each hours as hour, i (hourKey(hour))}
 			<li
 				class="relative flex min-w-15 flex-1 flex-col items-center gap-2 rounded-2xl px-1 py-3 {i ===
 					0 && fromNow

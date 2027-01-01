@@ -35,9 +35,6 @@ export type Sentence =
 export const RUNS_AGREE = 50;
 export const RUNS_SOME = 40;
 
-const hoursBetween = (from: string, until: string) =>
-	Math.round((Date.parse(`${until}Z`) - Date.parse(`${from}Z`)) / 3_600_000);
-
 // Sleet reads as rain to someone deciding on an umbrella.
 const fallOf = ({ kind }: RainWindow): Fall => (kind === 'mixed' ? 'rain' : kind);
 
@@ -56,8 +53,7 @@ function precipitation(hours: Hour[]): Sentence[] {
 		? [{ key: 'next', fall: fallOf(next), from: next.from, today: isToday(next.from) }]
 		: [];
 	if (first.likely && !first.startsNow) {
-		const lasts = hoursBetween(from, until);
-		return [{ key: 'later', fall, from, hours: lasts, today: isToday(from) }, ...after];
+		return [{ key: 'later', fall, from, hours: first.hours, today: isToday(from) }, ...after];
 	}
 	if (!others.length && !first.openEnded) after.push({ key: 'dryAfter' });
 	if (!first.startsNow) {

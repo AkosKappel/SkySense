@@ -42,6 +42,14 @@ describe('summarize', () => {
 		).toEqual([{ key: 'later', fall: 'rain', from: '2026-11-10T14:00', hours: 2, today: true }]);
 	});
 
+	it('counts the hours of rain, not the clock, when summer time begins', () => {
+		// 01:00, then 03:00: two hours of rain, though the clock times are three apart.
+		const hours = ['00', '01', '03', '04'].map((h, i) =>
+			hour(i, i === 1 || i === 2 ? 80 : 10, { time: `2027-03-28T${h}:00` })
+		);
+		expect(summarize(hours, 10)[0]).toMatchObject({ key: 'later', hours: 2 });
+	});
+
 	it('says when rain that is falling stops, or that it lasts', () => {
 		expect(
 			summarize(

@@ -142,6 +142,17 @@ describe('bestWindow', () => {
 		expect(bestWindow(activities.laundry, list, [day]).window).toBeNull();
 	});
 
+	it('ends a window at the next hour the clocks show when summer time begins', () => {
+		// 02:00 does not exist that night: a clear 01:00 lasts until 03:00 on the clock.
+		const night = ['00', '01', '03'].map((h) =>
+			hour(0, { time: `2027-03-28T${h}:00`, condition: h === '01' ? 'clear' : 'cloudy' })
+		);
+		expect(bestWindow(activities.stars, night, [day]).window).toMatchObject({
+			from: '2027-03-28T01:00',
+			until: '2027-03-28T03:00'
+		});
+	});
+
 	it('never suggests the middle of the night for a walk', () => {
 		expect(score('walk', hours(), 3)).toMatchObject({ score: 0, gated: true });
 	});

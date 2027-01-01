@@ -56,6 +56,7 @@ describe('nextRain', () => {
 			startsNow: false,
 			openEnded: false,
 			likely: true,
+			hours: 2,
 			kind: 'rain'
 		});
 	});
@@ -67,6 +68,7 @@ describe('nextRain', () => {
 			startsNow: true,
 			openEnded: false,
 			likely: true,
+			hours: 2,
 			kind: 'rain'
 		});
 	});

@@ -1,6 +1,7 @@
 import { SKYSENSE_FIXTURES } from '$app/env/private';
 import { z } from 'zod';
 import { nightOf } from '#lib/meteors.js';
+import { addDays, localToUtc, type Zone } from '#lib/time.js';
 import type { Coordinates, Sky } from '#lib/weather.js';
 import kpFixture from './fixtures/kp-forecast.json';
 
@@ -42,17 +43,17 @@ const reach = (kp: number) => 64 - 2.5 * kp;
 
 /**
  * The strongest Kp of tonight (18:00 to 06:00 at the place) when the lights may be seen from it,
- * or null. `now` is the place's local time and `utcOffsetSeconds` its offset.
+ * or null. `now` is the place's local time.
  */
 export function auroraTonight(
 	slots: KpSlot[],
 	coordinates: Coordinates,
 	now: string,
-	utcOffsetSeconds: number
+	zone: Zone
 ): Sky['aurora'] {
-	const offset = utcOffsetSeconds * 1000;
-	const from = Date.parse(`${nightOf(now)}T18:00Z`) - offset;
-	const to = from + 12 * 3_600_000;
+	const night = nightOf(now);
+	const from = localToUtc(`${night}T18:00`, zone);
+	const to = localToUtc(`${addDays(night, 1)}T06:00`, zone);
 	const tonight = slots.filter((slot) => {
 		const start = Date.parse(`${slot.start}Z`);
 		return start + 3 * 3_600_000 > from && start < to;

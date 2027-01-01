@@ -2,7 +2,7 @@
 	import { Thermometer } from '@lucide/svelte';
 	import type { Formatter } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { Hour } from '#lib/weather.js';
+	import { hourKey, type Hour } from '#lib/weather.js';
 
 	// Plain SVG: a linear scale is one line, so no chart library (U-04). The SVG is decoration;
 	// the answer line says the same in words and the table holds every value.
@@ -51,7 +51,7 @@
 	class="mt-4 h-36 w-full overflow-visible md:h-48"
 	aria-hidden="true"
 >
-	{#each hours as hour, i (hour.time)}
+	{#each hours as hour, i (hourKey(hour))}
 		<!-- Kept inside the plot: the first and last bars are half bars. -->
 		<rect
 			x={Math.max(0, i * STEP - 2)}
@@ -135,7 +135,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each hours as hour (hour.time)}
+				{#each hours as hour (hourKey(hour))}
 					<tr class="border-t border-veil/10">
 						<th scope="row" class="py-1 text-left font-medium">{f.time(hour.time)}</th>
 						<td>{f.temp(hour.temp)}</td>

@@ -18,13 +18,14 @@
 	import { activityLabel } from '#lib/components/labels.js';
 	import type { Formatter } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import type { Zone } from '#lib/time.js';
 	import type { Day, Hour } from '#lib/weather.js';
 
 	let {
 		hours,
 		week = [],
 		place = '',
-		timeZone = 'UTC',
+		zone = { timezone: 'UTC', utcOffsetSeconds: 0 },
 		scope = 'next',
 		days,
 		f,
@@ -36,7 +37,7 @@
 		week?: Hour[];
 		/** For the calendar export: the event titles and the conversion to UTC. */
 		place?: string;
-		timeZone?: string;
+		zone?: Zone;
 		/** "next": the next 24 hours from now; "day": one day of a day view. */
 		scope?: 'next' | 'day';
 		days: Day[];
@@ -110,12 +111,12 @@
 		const { toIcs } = await import('#lib/calendar.js');
 		const windows = dailyWindows(activities[id], week, days, comfortShift[comfort]);
 		const events = windows.map((w) => ({
-			start: w.from,
-			end: w.until,
+			from: w.from,
+			hours: w.hours,
 			title: m.calendar_event({ activity: activityLabel(id), place }),
 			description: m.calendar_description({ score: w.score })
 		}));
-		const file = new Blob([toIcs(events, timeZone, id)], { type: 'text/calendar' });
+		const file = new Blob([toIcs(events, zone, id)], { type: 'text/calendar' });
 		const link = document.createElement('a');
 		link.href = URL.createObjectURL(file);
 		link.download = `skysense-${id}.ics`;

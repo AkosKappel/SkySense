@@ -35,6 +35,7 @@
 		type GridLayer,
 		type RadarFrames
 	} from '#lib/radar.js';
+	import { placeTime, type Zone } from '#lib/time.js';
 	import { formatCoordinates, type Coordinates } from '#lib/weather.js';
 
 	// The rain radar (M-01): RainViewer's last two hours, then the model's next hours from a grid of
@@ -43,13 +44,13 @@
 	let {
 		coordinates,
 		place,
-		utcOffsetSeconds,
+		zone,
 		f,
 		onMap = false
 	}: {
 		coordinates: Coordinates;
 		place: string;
-		utcOffsetSeconds: number;
+		zone: Zone;
 		f: Formatter;
 		/** On the map page (M-11): taller, and saved places link to their own map, not their radar. */
 		onMap?: boolean;
@@ -68,8 +69,7 @@
 	let canFullscreen = $state(false);
 
 	/** A RainViewer time (UTC seconds) as the place's wall clock, like the forecast's times. */
-	const placeTime = (seconds: number) =>
-		new Date((seconds + utcOffsetSeconds) * 1000).toISOString().slice(0, 16);
+	const frameTime = (seconds: number) => placeTime(zone, seconds * 1000);
 
 	// One timeline: the radar frames, then the model's hours that come after the last of them.
 	// Temperature and wind come from the model only, so their timeline is its hours.
@@ -85,7 +85,7 @@
 		}
 		const past = (radar?.frames ?? []).map((frame) => ({
 			kind: 'radar' as const,
-			time: placeTime(frame.time),
+			time: frameTime(frame.time),
 			path: frame.path
 		}));
 		const last = past.at(-1)?.time ?? '';
@@ -110,9 +110,7 @@
 	const wetFrom = $derived(firstWetHour(grid));
 	// The layer's answer in words, the text equivalent of what the map shows.
 	// The satellite picture's day (M-07), from the place's own clock.
-	const satelliteDay = $derived(
-		satelliteDate(new Date(Date.now() + utcOffsetSeconds * 1000).toISOString().slice(0, 16))
-	);
+	const satelliteDay = $derived(satelliteDate(placeTime(zone, Date.now())));
 	const answer = $derived.by(() => {
 		if (layer === 'satellite') return m.radar_satellite({ day: f.date(satelliteDay) });
 		if (layer === 'rain') {
@@ -434,7 +432,7 @@
 			<p class="mt-2 px-2 answer">{answer}</p>
 			{#if layer === 'rain' && radar.frames.length}
 				<p class="mt-1 px-2 text-sm text-ink-muted">
-					{m.radar_latest({ time: f.time(placeTime(radar.frames.at(-1)!.time)) })}
+					{m.radar_latest({ time: f.time(frameTime(radar.frames.at(-1)!.time)) })}
 				</p>
 			{/if}
 		{/if}
