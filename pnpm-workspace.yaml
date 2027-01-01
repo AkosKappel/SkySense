@@ -4,7 +4,9 @@ packages:
 engineStrict: true
 allowBuilds:
   esbuild: true
-# adapter-vercel's build tools still ask for tar 7, which has open advisories. It only runs at build
-# time. Remove once @mapbox/node-pre-gyp asks for tar 8.
+# adapter-vercel's build tools still ask for tar 7 and glob 14, which have open advisories. They only
+# run at build time. Remove each line once @mapbox/node-pre-gyp and @vercel/nft ask for the patched
+# versions.
 overrides:
   '@mapbox/node-pre-gyp>tar': ^8.0.2
+  '@vercel/nft>glob': ^15.0.14
